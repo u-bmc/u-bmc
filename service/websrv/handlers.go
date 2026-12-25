@@ -774,7 +774,7 @@ type vtUnmarshaler interface {
 	UnmarshalVT([]byte) error
 }
 
-func sanitizeSubjectToken(token string) (string, error) {
+func sanitizeSubjectToken(token string) (string, error) { //nolint:unused
 	if token == "" {
 		return "", fmt.Errorf("token cannot be empty")
 	}

@@ -13,30 +13,30 @@ import (
 // These constants define all the subjects used for inter-process communication.
 // Services should use these constants rather than constructing subjects dynamically.
 
-// State Management Service Subjects
+// State Management Service Subjects.
 const (
-	// Host management
+	// Host management.
 	SubjectHostState   = "host.state"
 	SubjectHostControl = "host.control"
 	SubjectHostInfo    = "host.info"
 	SubjectHostList    = "host.list"
 
-	// Chassis management
+	// Chassis management.
 	SubjectChassisState   = "chassis.state"
 	SubjectChassisControl = "chassis.control"
 	SubjectChassisInfo    = "chassis.info"
 	SubjectChassisList    = "chassis.list"
 
-	// BMC management
+	// BMC management.
 	SubjectBMCState   = "bmc.state"
 	SubjectBMCControl = "bmc.control"
 	SubjectBMCInfo    = "bmc.info"
 	SubjectBMCList    = "bmc.list"
 )
 
-// Inventory Management Service Subjects
+// Inventory Management Service Subjects.
 const (
-	// Asset management
+	// Asset management.
 	SubjectAssetInfo   = "asset.info"
 	SubjectAssetCreate = "asset.create"
 	SubjectAssetUpdate = "asset.update"
@@ -44,9 +44,9 @@ const (
 	SubjectAssetList   = "asset.list"
 )
 
-// User Management Service Subjects
+// User Management Service Subjects.
 const (
-	// User management
+	// User management.
 	SubjectUserCreate         = "user.create"
 	SubjectUserInfo           = "user.info"
 	SubjectUserUpdate         = "user.update"
@@ -57,23 +57,23 @@ const (
 	SubjectUserAuthenticate   = "user.authenticate"
 )
 
-// Security Management Service Subjects
+// Security Management Service Subjects.
 const (
-	// Certificate management
+	// Certificate management.
 	SubjectCertificateInfo   = "certificate.info"
 	SubjectCertificateCreate = "certificate.create"
 	SubjectCertificateUpdate = "certificate.update"
 	SubjectCertificateDelete = "certificate.delete"
 	SubjectCertificateList   = "certificate.list"
 
-	// Key management
+	// Key management.
 	SubjectKeyInfo   = "key.info"
 	SubjectKeyCreate = "key.create"
 	SubjectKeyUpdate = "key.update"
 	SubjectKeyDelete = "key.delete"
 	SubjectKeyList   = "key.list"
 
-	// Policy management
+	// Policy management.
 	SubjectPolicyInfo   = "policy.info"
 	SubjectPolicyCreate = "policy.create"
 	SubjectPolicyUpdate = "policy.update"
@@ -81,57 +81,57 @@ const (
 	SubjectPolicyList   = "policy.list"
 )
 
-// Sensor Monitoring Service Subjects
+// Sensor Monitoring Service Subjects.
 const (
-	// Sensor management
+	// Sensor management.
 	SubjectSensorInfo = "sensor.info"
 	SubjectSensorList = "sensor.list"
 )
 
-// Thermal Management Service Subjects
+// Thermal Management Service Subjects.
 const (
-	// Thermal zone management
+	// Thermal zone management.
 	SubjectThermalZoneInfo = "thermal_zone.info"
 	SubjectThermalZoneSet  = "thermal_zone.set"
 	SubjectThermalZoneList = "thermal_zone.list"
 )
 
-// System Information Service Subjects
+// System Information Service Subjects.
 const (
-	// System information
+	// System information.
 	SubjectSystemInfo   = "system.info"
 	SubjectSystemHealth = "system.health"
 )
 
-// Power Management Service Subjects (for coordination)
+// Power Management Service Subjects (for coordination).
 const (
-	// Power control
+	// Power control.
 	SubjectPowerAction = "power.action"
 	SubjectPowerResult = "power.result"
 	SubjectPowerStatus = "power.status"
 )
 
-// LED Management Service Subjects (for coordination)
+// LED Management Service Subjects (for coordination).
 const (
-	// LED control
+	// LED control.
 	SubjectLEDControl = "led.control"
 	SubjectLEDStatus  = "led.status"
 )
 
-// Event and Notification Subjects
+// Event and Notification Subjects.
 const (
-	// State events
+	// State events.
 	SubjectStateEvent      = "state.event"
 	SubjectTransitionEvent = "transition.event"
 
-	// System events
+	// System events.
 	SubjectSystemEvent = "system.event"
 	SubjectAlertEvent  = "alert.event"
 )
 
-// Stream Subjects for JetStream Persistence
+// Stream Subjects for JetStream Persistence.
 const (
-	// State persistence streams
+	// State persistence streams.
 	StreamSubjectStateChanges    = "statemgr.state.>"
 	StreamSubjectEvents          = "statemgr.event.>"
 	StreamSubjectSystemEvents    = "system.event.>"
@@ -139,27 +139,27 @@ const (
 	StreamSubjectInventoryEvents = "inventory.event.>"
 )
 
-// Internal IPC Subjects (for service-to-service communication)
+// Internal IPC Subjects (for service-to-service communication).
 const (
-	// Power manager coordination
+	// Power manager coordination.
 	InternalPowerAction = "internal.power.action"
 	InternalPowerResult = "internal.power.result"
 
-	// LED manager coordination
+	// LED manager coordination.
 	InternalLEDControl = "internal.led.control"
 	InternalLEDStatus  = "internal.led.status"
 
-	// Sensor data propagation
+	// Sensor data propagation.
 	InternalSensorData = "internal.sensor.data"
 
-	// Thermal management coordination
+	// Thermal management coordination.
 	InternalThermalControl = "internal.thermal.control"
 	InternalThermalStatus  = "internal.thermal.status"
 )
 
-// Queue Groups for Load Balancing
+// Queue Groups for Load Balancing.
 const (
-	// Service queue groups
+	// Service queue groups.
 	QueueGroupStateManager   = "statemgr"
 	QueueGroupInventory      = "inventorymgr"
 	QueueGroupUserManager    = "usermgr"
@@ -170,7 +170,7 @@ const (
 	QueueGroupLEDManager     = "ledmgr"
 )
 
-// Default Timeouts (in milliseconds)
+// Default Timeouts (in milliseconds).
 const (
 	DefaultRequestTimeout  = 30000 // 30 seconds
 	DefaultCommandTimeout  = 60000 // 60 seconds
@@ -178,9 +178,9 @@ const (
 	DefaultResponseTimeout = 10000 // 10 seconds
 )
 
-// Error Response Subjects
+// Error Response Subjects.
 const (
-	// Standard error responses
+	// Standard error responses.
 	SubjectErrorResponse   = "error.response"
 	SubjectTimeoutResponse = "timeout.response"
 	SubjectInvalidRequest  = "invalid.request"
@@ -189,24 +189,24 @@ const (
 	SubjectInternalError   = "internal.error"
 )
 
-// IPC Error Constants
+// IPC Error Constants.
 var (
-	// Request/Response errors
+	// Request/Response errors.
 	ErrMissingRequiredField = NewIPCError("MISSING_REQUIRED_FIELD", "missing required field")
 	ErrMarshalingFailed     = NewIPCError("MARSHALING_FAILED", "marshaling failed")
 	ErrUnmarshalingFailed   = NewIPCError("UNMARSHALING_FAILED", "unmarshaling failed")
 	ErrResponseTimeout      = NewIPCError("RESPONSE_TIMEOUT", "response timeout")
 
-	// Component errors
+	// Component errors.
 	ErrComponentNotFound     = NewIPCError("COMPONENT_NOT_FOUND", "component not found")
 	ErrInvalidTrigger        = NewIPCError("INVALID_TRIGGER", "invalid trigger")
 	ErrStateTransitionFailed = NewIPCError("STATE_TRANSITION_FAILED", "state transition failed")
 
-	// Service errors
+	// Service errors.
 	ErrInternalError = NewIPCError("INTERNAL_ERROR", "internal error")
 )
 
-// IPCError represents a structured IPC error
+// IPCError represents a structured IPC error.
 type IPCError struct {
 	Code    string
 	Message string
@@ -216,7 +216,7 @@ func (e *IPCError) Error() string {
 	return e.Message
 }
 
-// NewIPCError creates a new IPC error
+// NewIPCError creates a new IPC error.
 func NewIPCError(code, message string) *IPCError {
 	return &IPCError{
 		Code:    code,
