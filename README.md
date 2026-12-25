@@ -1,5 +1,7 @@
 # u-bmc
 
+> **u-bmc is no longer maintained and this repository is archived.** Its spiritual successor is [Cairn](https://github.com/kyanitecomputer/cairn), a bare-metal BMC OS in Go. Cairn is a new code base for other boards, not an upgrade for u-bmc, and still experimental.
+
 u-bmc is a modern, service-oriented Baseboard Management Controller (BMC) written in Go. It emphasizes reliability, clear separation of concerns, and production-grade APIs.
 
 - Communication: embedded NATS for inter-service IPC
