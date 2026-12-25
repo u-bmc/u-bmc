@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/nats-io/nats.go/micro"
-	schemav1alpha1 "github.com/u-bmc/u-bmc/api/gen/schema/v1alpha1"
 	v1alpha1 "github.com/u-bmc/u-bmc/api/gen/schema/v1alpha1"
 	"github.com/u-bmc/u-bmc/pkg/ipc"
 	"github.com/u-bmc/u-bmc/pkg/state"
@@ -32,102 +31,102 @@ func (s *StateMgr) createChassisStateMachine(ctx context.Context, chassisName st
 	sm, err := state.NewStateMachine(
 		state.WithName(chassisName),
 		state.WithDescription(fmt.Sprintf("Chassis %s state machine", chassisName)),
-		state.WithInitialState(schemav1alpha1.ChassisStatus_CHASSIS_STATUS_OFF.String()),
+		state.WithInitialState(v1alpha1.ChassisStatus_CHASSIS_STATUS_OFF.String()),
 		state.WithStates(
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_OFF.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_ON.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_WARNING.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_CRITICAL.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_FAILED.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_OFF.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_ON.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_WARNING.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_CRITICAL.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_FAILED.String(),
 		),
 		// API-triggered transitions
 		state.WithActionTransition(
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_OFF.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.ChassisAction_CHASSIS_ACTION_ON.String(),
-			s.createChassisTransitionAction(ctx, chassisName, schemav1alpha1.ChassisAction_CHASSIS_ACTION_ON),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_OFF.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
+			v1alpha1.ChassisAction_CHASSIS_ACTION_ON.String(),
+			s.createChassisTransitionAction(ctx, chassisName, v1alpha1.ChassisAction_CHASSIS_ACTION_ON),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_ON.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.ChassisAction_CHASSIS_ACTION_OFF.String(),
-			s.createChassisTransitionAction(ctx, chassisName, schemav1alpha1.ChassisAction_CHASSIS_ACTION_OFF),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_ON.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
+			v1alpha1.ChassisAction_CHASSIS_ACTION_OFF.String(),
+			s.createChassisTransitionAction(ctx, chassisName, v1alpha1.ChassisAction_CHASSIS_ACTION_OFF),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_ON.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.ChassisAction_CHASSIS_ACTION_POWER_CYCLE.String(),
-			s.createChassisTransitionAction(ctx, chassisName, schemav1alpha1.ChassisAction_CHASSIS_ACTION_POWER_CYCLE),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_ON.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
+			v1alpha1.ChassisAction_CHASSIS_ACTION_POWER_CYCLE.String(),
+			s.createChassisTransitionAction(ctx, chassisName, v1alpha1.ChassisAction_CHASSIS_ACTION_POWER_CYCLE),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_WARNING.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.ChassisAction_CHASSIS_ACTION_OFF.String(),
-			s.createChassisTransitionAction(ctx, chassisName, schemav1alpha1.ChassisAction_CHASSIS_ACTION_OFF),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_WARNING.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
+			v1alpha1.ChassisAction_CHASSIS_ACTION_OFF.String(),
+			s.createChassisTransitionAction(ctx, chassisName, v1alpha1.ChassisAction_CHASSIS_ACTION_OFF),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_CRITICAL.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.ChassisAction_CHASSIS_ACTION_OFF.String(),
-			s.createChassisTransitionAction(ctx, chassisName, schemav1alpha1.ChassisAction_CHASSIS_ACTION_OFF),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_CRITICAL.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
+			v1alpha1.ChassisAction_CHASSIS_ACTION_OFF.String(),
+			s.createChassisTransitionAction(ctx, chassisName, v1alpha1.ChassisAction_CHASSIS_ACTION_OFF),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_CRITICAL.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.ChassisAction_CHASSIS_ACTION_EMERGENCY_SHUTDOWN.String(),
-			s.createChassisTransitionAction(ctx, chassisName, schemav1alpha1.ChassisAction_CHASSIS_ACTION_EMERGENCY_SHUTDOWN),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_CRITICAL.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
+			v1alpha1.ChassisAction_CHASSIS_ACTION_EMERGENCY_SHUTDOWN.String(),
+			s.createChassisTransitionAction(ctx, chassisName, v1alpha1.ChassisAction_CHASSIS_ACTION_EMERGENCY_SHUTDOWN),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_FAILED.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.ChassisAction_CHASSIS_ACTION_OFF.String(),
-			s.createChassisTransitionAction(ctx, chassisName, schemav1alpha1.ChassisAction_CHASSIS_ACTION_OFF),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_FAILED.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
+			v1alpha1.ChassisAction_CHASSIS_ACTION_OFF.String(),
+			s.createChassisTransitionAction(ctx, chassisName, v1alpha1.ChassisAction_CHASSIS_ACTION_OFF),
 		),
 		// Internal transitions (not exposed via API)
 		state.WithTransition(
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_ON.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_ON.String(),
 			chassisTriggerTransitionCompleteOn,
 		),
 		state.WithTransition(
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_OFF.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_OFF.String(),
 			chassisTriggerTransitionCompleteOff,
 		),
 		state.WithTransition(
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_FAILED.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_TRANSITIONING.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_FAILED.String(),
 			chassisTriggerTransitionFailed,
 		),
 		state.WithTransition(
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_ON.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_WARNING.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_ON.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_WARNING.String(),
 			chassisTriggerTransitionWarning,
 		),
 		state.WithTransition(
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_ON.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_CRITICAL.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_ON.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_CRITICAL.String(),
 			chassisTriggerTransitionCritical,
 		),
 		state.WithTransition(
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_WARNING.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_ON.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_WARNING.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_ON.String(),
 			chassisTriggerTransitionClear,
 		),
 		state.WithTransition(
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_WARNING.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_CRITICAL.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_WARNING.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_CRITICAL.String(),
 			chassisTriggerTransitionCritical,
 		),
 		state.WithTransition(
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_CRITICAL.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_WARNING.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_CRITICAL.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_WARNING.String(),
 			chassisTriggerTransitionWarning,
 		),
 		state.WithTransition(
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_CRITICAL.String(),
-			schemav1alpha1.ChassisStatus_CHASSIS_STATUS_FAILED.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_CRITICAL.String(),
+			v1alpha1.ChassisStatus_CHASSIS_STATUS_FAILED.String(),
 			chassisTriggerTransitionFailed,
 		),
 		state.WithStateTimeout(s.config.stateTimeout),
@@ -154,35 +153,35 @@ func (s *StateMgr) createChassisStatusEntryCallback(ctx context.Context, chassis
 		s.updateCurrentState(ctx, chassisName, stateName)
 
 		switch stateName {
-		case schemav1alpha1.ChassisStatus_CHASSIS_STATUS_ON.String():
+		case v1alpha1.ChassisStatus_CHASSIS_STATUS_ON.String():
 			if err := s.requestLEDAction(ctx, chassisName, "power_on"); err != nil && s.logger != nil {
 				s.logger.ErrorContext(ctx, "Failed to request LED action",
 					"chassis_name", chassisName,
 					"action", "power_on",
 					"error", err)
 			}
-		case schemav1alpha1.ChassisStatus_CHASSIS_STATUS_OFF.String():
+		case v1alpha1.ChassisStatus_CHASSIS_STATUS_OFF.String():
 			if err := s.requestLEDAction(ctx, chassisName, "power_off"); err != nil && s.logger != nil {
 				s.logger.ErrorContext(ctx, "Failed to request LED action",
 					"chassis_name", chassisName,
 					"action", "power_off",
 					"error", err)
 			}
-		case schemav1alpha1.ChassisStatus_CHASSIS_STATUS_CRITICAL.String():
+		case v1alpha1.ChassisStatus_CHASSIS_STATUS_CRITICAL.String():
 			if err := s.requestLEDAction(ctx, chassisName, "critical_error"); err != nil && s.logger != nil {
 				s.logger.ErrorContext(ctx, "Failed to request LED action",
 					"chassis_name", chassisName,
 					"action", "critical_error",
 					"error", err)
 			}
-		case schemav1alpha1.ChassisStatus_CHASSIS_STATUS_WARNING.String():
+		case v1alpha1.ChassisStatus_CHASSIS_STATUS_WARNING.String():
 			if err := s.requestLEDAction(ctx, chassisName, "warning"); err != nil && s.logger != nil {
 				s.logger.ErrorContext(ctx, "Failed to request LED action",
 					"chassis_name", chassisName,
 					"action", "warning",
 					"error", err)
 			}
-		case schemav1alpha1.ChassisStatus_CHASSIS_STATUS_FAILED.String():
+		case v1alpha1.ChassisStatus_CHASSIS_STATUS_FAILED.String():
 			if err := s.requestLEDAction(ctx, chassisName, "failed"); err != nil && s.logger != nil {
 				s.logger.ErrorContext(ctx, "Failed to request LED action",
 					"chassis_name", chassisName,
@@ -206,7 +205,7 @@ func (s *StateMgr) createChassisStatusExitCallback(ctx context.Context, chassisN
 	}
 }
 
-func (s *StateMgr) createChassisTransitionAction(ctx context.Context, chassisName string, action schemav1alpha1.ChassisAction) state.ActionFunc {
+func (s *StateMgr) createChassisTransitionAction(ctx context.Context, chassisName string, action v1alpha1.ChassisAction) state.ActionFunc {
 	return func(from, to, trigger string) error {
 		start := time.Now()
 
@@ -220,13 +219,13 @@ func (s *StateMgr) createChassisTransitionAction(ctx context.Context, chassisNam
 
 		var powerAction string
 		switch action {
-		case schemav1alpha1.ChassisAction_CHASSIS_ACTION_ON:
+		case v1alpha1.ChassisAction_CHASSIS_ACTION_ON:
 			powerAction = "power_on"
-		case schemav1alpha1.ChassisAction_CHASSIS_ACTION_OFF:
+		case v1alpha1.ChassisAction_CHASSIS_ACTION_OFF:
 			powerAction = "power_off"
-		case schemav1alpha1.ChassisAction_CHASSIS_ACTION_POWER_CYCLE:
+		case v1alpha1.ChassisAction_CHASSIS_ACTION_POWER_CYCLE:
 			powerAction = "power_cycle"
-		case schemav1alpha1.ChassisAction_CHASSIS_ACTION_EMERGENCY_SHUTDOWN:
+		case v1alpha1.ChassisAction_CHASSIS_ACTION_EMERGENCY_SHUTDOWN:
 			powerAction = "emergency_shutdown"
 		default:
 			return fmt.Errorf("unsupported chassis action: %v", action)
@@ -252,7 +251,7 @@ func (s *StateMgr) createChassisPersistenceCallback(ctx context.Context, compone
 
 		subject := fmt.Sprintf("statemgr.state.%s", componentName)
 
-		stateEvent := &schemav1alpha1.ChassisStateChange{
+		stateEvent := &v1alpha1.ChassisStateChange{
 			ChassisName:   componentName,
 			CurrentStatus: chassisStatusStringToEnum(state),
 			ChangedAt:     timestamppb.New(time.Now().UTC()),
@@ -282,7 +281,7 @@ func (s *StateMgr) createChassisBroadcastCallback(_ context.Context, componentNa
 
 		subject := fmt.Sprintf("statemgr.event.%s.transition", componentName)
 
-		transitionEvent := &schemav1alpha1.ChassisStateChange{
+		transitionEvent := &v1alpha1.ChassisStateChange{
 			ChassisName:    componentName,
 			PreviousStatus: chassisStatusStringToEnum(previousState),
 			CurrentStatus:  chassisStatusStringToEnum(currentState),
@@ -340,7 +339,7 @@ func (s *StateMgr) handleChassisControl(ctx context.Context, req micro.Request) 
 		span.SetAttributes(attribute.String("subject", req.Subject()))
 	}
 
-	var request schemav1alpha1.ChangeChassisStateRequest
+	var request v1alpha1.ChangeChassisStateRequest
 	if err := request.UnmarshalVT(req.Data()); err != nil {
 		ipc.RespondWithError(ctx, req, ErrUnmarshalingFailed, err.Error())
 		return
@@ -391,8 +390,8 @@ func (s *StateMgr) handleGetChassisState(ctx context.Context, req micro.Request,
 	currentState := sm.State(ctx)
 	statusEnum := chassisStatusStringToEnum(currentState)
 
-	response := &schemav1alpha1.GetChassisResponse{
-		Chassis: []*schemav1alpha1.Chassis{
+	response := &v1alpha1.GetChassisResponse{
+		Chassis: []*v1alpha1.Chassis{
 			{
 				Name:   chassisName,
 				Status: &statusEnum,
@@ -411,14 +410,14 @@ func (s *StateMgr) handleGetChassisState(ctx context.Context, req micro.Request,
 	}
 }
 
-func (s *StateMgr) handleChassisControlRequest(ctx context.Context, req micro.Request, chassisName string, start time.Time, request *schemav1alpha1.ChangeChassisStateRequest) {
+func (s *StateMgr) handleChassisControlRequest(ctx context.Context, req micro.Request, chassisName string, start time.Time, request *v1alpha1.ChangeChassisStateRequest) {
 	sm, exists := s.getStateMachine(chassisName)
 	if !exists {
 		ipc.RespondWithError(ctx, req, ErrComponentNotFound, fmt.Sprintf("chassis %s not found", chassisName))
 		return
 	}
 
-	if request.Action == schemav1alpha1.ChassisAction_CHASSIS_ACTION_UNSPECIFIED {
+	if request.Action == v1alpha1.ChassisAction_CHASSIS_ACTION_UNSPECIFIED {
 		ipc.RespondWithError(ctx, req, ErrInvalidTrigger, fmt.Sprintf("invalid action: %v", request.Action))
 		return
 	}
@@ -460,7 +459,7 @@ func (s *StateMgr) handleChassisControlRequest(ctx context.Context, req micro.Re
 
 	statusEnum := chassisStatusStringToEnum(currentState)
 
-	response := &schemav1alpha1.ChangeChassisStateResponse{
+	response := &v1alpha1.ChangeChassisStateResponse{
 		CurrentStatus: statusEnum,
 	}
 
@@ -485,7 +484,7 @@ func (s *StateMgr) handleGetChassisInfo(ctx context.Context, req micro.Request, 
 	currentState := sm.State(ctx)
 	statusEnum := chassisStatusStringToEnum(currentState)
 
-	response := &schemav1alpha1.Chassis{
+	response := &v1alpha1.Chassis{
 		Name:   chassisName,
 		Status: &statusEnum,
 	}
@@ -501,16 +500,16 @@ func (s *StateMgr) handleGetChassisInfo(ctx context.Context, req micro.Request, 
 	}
 }
 
-func chassisStatusStringToEnum(stateName string) schemav1alpha1.ChassisStatus {
-	if stateValue, ok := schemav1alpha1.ChassisStatus_value[stateName]; ok {
-		return schemav1alpha1.ChassisStatus(stateValue)
+func chassisStatusStringToEnum(stateName string) v1alpha1.ChassisStatus {
+	if stateValue, ok := v1alpha1.ChassisStatus_value[stateName]; ok {
+		return v1alpha1.ChassisStatus(stateValue)
 	}
-	return schemav1alpha1.ChassisStatus_CHASSIS_STATUS_UNSPECIFIED
+	return v1alpha1.ChassisStatus_CHASSIS_STATUS_UNSPECIFIED
 }
 
-func chassisActionStringToEnum(actionName string) schemav1alpha1.ChassisAction {
-	if actionValue, ok := schemav1alpha1.ChassisAction_value[actionName]; ok {
-		return schemav1alpha1.ChassisAction(actionValue)
+func chassisActionStringToEnum(actionName string) v1alpha1.ChassisAction {
+	if actionValue, ok := v1alpha1.ChassisAction_value[actionName]; ok {
+		return v1alpha1.ChassisAction(actionValue)
 	}
-	return schemav1alpha1.ChassisAction_CHASSIS_ACTION_UNSPECIFIED
+	return v1alpha1.ChassisAction_CHASSIS_ACTION_UNSPECIFIED
 }

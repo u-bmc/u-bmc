@@ -99,7 +99,7 @@
 //
 // For HTTP MJPEG streaming:
 //
-//	// Create HTTP streamer
+//	// Create HTTP streamer.
 //	streamer := kvm.NewHTTPStreamer(capture)
 //
 //	// Serve MJPEG stream

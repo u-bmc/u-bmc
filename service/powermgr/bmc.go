@@ -16,6 +16,12 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
+const (
+	actionOperation = "action" //nolint:unused // TODO: wire up when implementing BMC power operations
+	rebootOperation = "reboot" //nolint:unused // TODO: wire up when implementing BMC reboot operations
+)
+
+//nolint:unused // TODO: wire up when implementing BMC power action handler
 func (p *PowerMgr) handleBMCPowerAction(ctx context.Context, req micro.Request) {
 	start := time.Now()
 	var operation string
@@ -30,7 +36,7 @@ func (p *PowerMgr) handleBMCPowerAction(ctx context.Context, req micro.Request) 
 
 	// Validate subject format: powermgr.bmc.{id}.action
 	parts := strings.Split(req.Subject(), ".")
-	if len(parts) != 4 || parts[0] != DefaultServiceName || parts[1] != "bmc" || parts[3] != "action" {
+	if len(parts) != 4 || parts[0] != DefaultServiceName || parts[1] != "bmc" || parts[3] != actionOperation {
 		ipc.RespondWithError(ctx, req, ErrInvalidRequest, "invalid subject format")
 		return
 	}
@@ -57,7 +63,7 @@ func (p *PowerMgr) handleBMCPowerAction(ctx context.Context, req micro.Request) 
 
 	switch request.Action {
 	case schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_REBOOT:
-		operation = "reboot"
+		operation = rebootOperation
 		err = backend.Reset(ctx, componentName)
 	case schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_WARM_RESET:
 		operation = "warm_reset"

@@ -486,12 +486,12 @@ func createMockThermalConfig() []thermalmgr.Option {
 	}
 }
 
-// Helper function to create float64 pointers
+// Helper function to create float64 pointers.
 func ptrFloat64(f float64) *float64 {
 	return &f
 }
 
-// Helper function to get sensor unit string for debug logging
+// Helper function to get sensor unit string for debug logging.
 func getSensorUnitString(unit v1alpha1.SensorUnit) string {
 	switch unit {
 	case v1alpha1.SensorUnit_SENSOR_UNIT_CELSIUS:

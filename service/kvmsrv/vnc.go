@@ -4,6 +4,7 @@ package kvmsrv
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
@@ -55,7 +56,7 @@ func newVNCManager(ctx context.Context, config *kvm.VNCConfig) (*vncManager, err
 		config:     config,
 		stopCh:     make(chan struct{}),
 		doneCh:     make(chan struct{}),
-		maxClients: int32(config.MaxClients),
+		maxClients: int32(config.MaxClients), //nolint:gosec // G115: MaxClients is validated to be within reasonable range
 	}
 
 	return vm, nil
@@ -75,7 +76,8 @@ func (vm *vncManager) start(ctx context.Context, frameCh <-chan *VideoFrame) err
 
 	// Create TCP listener
 	var err error
-	vm.listener, err = net.Listen("tcp", vm.config.Address)
+	lc := net.ListenConfig{}
+	vm.listener, err = lc.Listen(ctx, "tcp", vm.config.Address)
 	if err != nil {
 		return fmt.Errorf("failed to create VNC listener: %w", err)
 	}
@@ -116,20 +118,20 @@ func (vm *vncManager) stop(ctx context.Context) error {
 
 	// Close listener
 	if vm.listener != nil {
-		vm.listener.Close()
+		_ = vm.listener.Close()
 	}
 
 	// Stop HTTP server
 	if vm.httpServer != nil {
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		vm.httpServer.Shutdown(shutdownCtx)
+		_ = vm.httpServer.Shutdown(shutdownCtx) //nolint:contextcheck // Shutdown requires new context with timeout, not parent context
 	}
 
 	// Close all client connections
 	vm.clients.Range(func(key, value interface{}) bool {
 		if client, ok := value.(*vncClient); ok {
-			client.conn.Close()
+			_ = client.conn.Close()
 		}
 		vm.clients.Delete(key)
 		return true
@@ -179,7 +181,8 @@ func (vm *vncManager) connectionHandler(ctx context.Context) {
 
 		conn, err := vm.listener.Accept()
 		if err != nil {
-			if ne, ok := err.(net.Error); ok && ne.Timeout() {
+			var ne net.Error
+			if errors.As(err, &ne) && ne.Timeout() {
 				continue // Timeout, check for shutdown
 			}
 			if vm.running.Load() {
@@ -192,7 +195,7 @@ func (vm *vncManager) connectionHandler(ctx context.Context) {
 		if vm.clientCount.Load() >= vm.maxClients && vm.maxClients > 0 {
 			l.WarnContext(ctx, "VNC client limit reached, rejecting connection",
 				"remote", conn.RemoteAddr())
-			conn.Close()
+			_ = conn.Close()
 			continue
 		}
 
@@ -222,7 +225,7 @@ func (vm *vncManager) handleClient(ctx context.Context, conn net.Conn) {
 	vm.clientCount.Add(1)
 
 	defer func() {
-		conn.Close()
+		_ = conn.Close()
 		vm.clients.Delete(client.id)
 		vm.clientCount.Add(-1)
 		l.InfoContext(ctx, "VNC client disconnected", "remote", remoteAddr)
@@ -316,10 +319,10 @@ func (vm *vncManager) createServerInitMessage() []byte {
 	// VNC Server Init message format:
 	// width (2 bytes) + height (2 bytes) + pixel format (16 bytes) + name length (4 bytes) + name
 
-	width := uint16(vm.config.Width)
-	height := uint16(vm.config.Height)
+	width := uint16(vm.config.Width)   //nolint:gosec // G115: VNC protocol requires uint16 for dimensions
+	height := uint16(vm.config.Height) //nolint:gosec // G115: VNC protocol requires uint16 for dimensions
 	desktopName := vm.config.DesktopName
-	nameLength := uint32(len(desktopName))
+	nameLength := uint32(len(desktopName)) //nolint:gosec // G115: desktop name length is bounded by config validation
 
 	// Simplified pixel format (32-bit RGBA)
 	pixelFormat := []byte{
@@ -441,8 +444,8 @@ func (vm *vncManager) sendFrameToClient(client *vncClient, framebuffer []byte) e
 
 	// Create framebuffer update message
 	// Message type (0) + padding (1) + number of rectangles (2) + rectangle data
-	width := uint16(vm.config.Width)
-	height := uint16(vm.config.Height)
+	width := uint16(vm.config.Width)   //nolint:gosec // G115: VNC protocol requires uint16 for dimensions
+	height := uint16(vm.config.Height) //nolint:gosec // G115: VNC protocol requires uint16 for dimensions
 
 	header := []byte{
 		0,    // FramebufferUpdate message type
@@ -465,7 +468,7 @@ func (vm *vncManager) sendFrameToClient(client *vncClient, framebuffer []byte) e
 		return err
 	}
 
-	vm.bytesTransmitted.Add(uint64(len(header) + len(framebuffer)))
+	vm.bytesTransmitted.Add(uint64(len(header) + len(framebuffer))) //nolint:gosec // G115: combined buffer size is bounded by frame size limits
 	client.lastSeen = time.Now()
 
 	return nil
@@ -486,11 +489,12 @@ func (vm *vncManager) handleClientMessages(ctx context.Context, client *vncClien
 		}
 
 		// Set read timeout
-		client.conn.SetReadDeadline(time.Now().Add(1 * time.Second))
+		_ = client.conn.SetReadDeadline(time.Now().Add(1 * time.Second))
 
 		n, err := client.conn.Read(buffer)
 		if err != nil {
-			if ne, ok := err.(net.Error); ok && ne.Timeout() {
+			var ne net.Error
+			if errors.As(err, &ne) && ne.Timeout() {
 				continue // Timeout, check for shutdown
 			}
 			if vm.running.Load() {
@@ -582,8 +586,9 @@ func (vm *vncManager) startWebSocketServer(ctx context.Context) {
 	mux.HandleFunc("/", vm.handleWebSocketConnection)
 
 	vm.httpServer = &http.Server{
-		Addr:    vm.config.WebSocketAddress,
-		Handler: mux,
+		Addr:              vm.config.WebSocketAddress,
+		Handler:           mux,
+		ReadHeaderTimeout: 10 * time.Second, // Prevent Slowloris attacks
 	}
 
 	l.InfoContext(ctx, "Starting VNC WebSocket server", "address", vm.config.WebSocketAddress)
@@ -598,7 +603,7 @@ func (vm *vncManager) handleWebSocketConnection(w http.ResponseWriter, r *http.R
 	// This would implement WebSocket upgrade and VNC-over-WebSocket protocol
 	// For simplicity, we'll just return a basic response
 	w.WriteHeader(http.StatusNotImplemented)
-	w.Write([]byte("VNC WebSocket support not yet implemented"))
+	_, _ = w.Write([]byte("VNC WebSocket support not yet implemented"))
 }
 
 // clientCleanup periodically cleans up stale client connections.
@@ -629,7 +634,7 @@ func (vm *vncManager) cleanupStaleClients(ctx context.Context) {
 			if now.Sub(client.lastSeen) > timeout {
 				l.InfoContext(ctx, "Cleaning up stale VNC client",
 					"client", client.remoteAddr, "idle", now.Sub(client.lastSeen))
-				client.conn.Close()
+				_ = client.conn.Close()
 				vm.clients.Delete(key)
 				vm.clientCount.Add(-1)
 			}

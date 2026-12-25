@@ -30,6 +30,12 @@ import (
 
 var _ service.Service = (*StateMgr)(nil)
 
+const (
+	operationForceOff     = "force_off"
+	operationForceRestart = "force_restart"
+	operationReboot       = "reboot"
+)
+
 // StateMgr manages state machines for BMC, chassis, and host components.
 // It provides NATS-based IPC endpoints for state management operations.
 type StateMgr struct {
@@ -616,6 +622,7 @@ func (s *StateMgr) parseLEDAction(action string) (v1alpha1.LEDType, v1alpha1.LED
 	}
 }
 
+//nolint:unused // TODO: wire up when implementing LED type conversion utilities
 func (s *StateMgr) ledTypeToString(ledType v1alpha1.LEDType) string {
 	switch ledType {
 	case v1alpha1.LEDType_LED_TYPE_POWER:
@@ -701,9 +708,9 @@ func (s *StateMgr) mapOperationToSuccessTrigger(componentName, operation string)
 		switch operation {
 		case "power_on":
 			return hostTriggerTransitionCompleteOn
-		case "power_off", "force_off":
+		case "power_off", operationForceOff:
 			return hostTriggerTransitionCompleteOff
-		case "reboot", "reset", "force_restart":
+		case operationReboot, "reset", operationForceRestart:
 			return hostTriggerTransitionCompleteOn
 		default:
 			return hostTriggerTransitionCompleteOn
@@ -713,9 +720,9 @@ func (s *StateMgr) mapOperationToSuccessTrigger(componentName, operation string)
 		switch operation {
 		case "power_on":
 			return chassisTriggerTransitionCompleteOn
-		case "power_off", "force_off":
+		case "power_off", operationForceOff:
 			return chassisTriggerTransitionCompleteOff
-		case "reboot", "reset", "force_restart":
+		case operationReboot, "reset", operationForceRestart:
 			return chassisTriggerTransitionCompleteOn
 		default:
 			return chassisTriggerTransitionCompleteOn

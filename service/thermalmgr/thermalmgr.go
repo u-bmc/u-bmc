@@ -543,6 +543,8 @@ func (t *ThermalMgr) getThermalZone(name string) (*thermal.Zone, bool) {
 }
 
 // getCoolingDevice safely retrieves a cooling device by name.
+//
+//nolint:unused // TODO: wire up when implementing cooling device API handlers
 func (t *ThermalMgr) getCoolingDevice(name string) (*thermal.CoolingDevice, bool) {
 	t.mu.RLock()
 	defer t.mu.RUnlock()

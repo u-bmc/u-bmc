@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/nats-io/nats.go/micro"
-	schemav1alpha1 "github.com/u-bmc/u-bmc/api/gen/schema/v1alpha1"
 	v1alpha1 "github.com/u-bmc/u-bmc/api/gen/schema/v1alpha1"
 	"github.com/u-bmc/u-bmc/pkg/ipc"
 	"github.com/u-bmc/u-bmc/pkg/state"
@@ -33,118 +32,118 @@ func (s *StateMgr) createManagementControllerStateMachine(ctx context.Context, c
 	sm, err := state.NewStateMachine(
 		state.WithName(controllerName),
 		state.WithDescription(fmt.Sprintf("Management Controller %s state machine", controllerName)),
-		state.WithInitialState(schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String()),
+		state.WithInitialState(v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String()),
 		state.WithStates(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_DISABLED.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_ERROR.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_QUIESCED.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_DIAGNOSTIC.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_DISABLED.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_ERROR.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_QUIESCED.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_DIAGNOSTIC.String(),
 		),
 		// API-triggered transitions
 		state.WithActionTransition(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
-			schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_ENABLE.String(),
-			s.createManagementControllerTransitionAction(ctx, controllerName, schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_ENABLE),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
+			v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_ENABLE.String(),
+			s.createManagementControllerTransitionAction(ctx, controllerName, v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_ENABLE),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
-			schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_REBOOT.String(),
-			s.createManagementControllerTransitionAction(ctx, controllerName, schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_REBOOT),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
+			v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_REBOOT.String(),
+			s.createManagementControllerTransitionAction(ctx, controllerName, v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_REBOOT),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
-			schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_WARM_RESET.String(),
-			s.createManagementControllerTransitionAction(ctx, controllerName, schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_WARM_RESET),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
+			v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_WARM_RESET.String(),
+			s.createManagementControllerTransitionAction(ctx, controllerName, v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_WARM_RESET),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
-			schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_COLD_RESET.String(),
-			s.createManagementControllerTransitionAction(ctx, controllerName, schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_COLD_RESET),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
+			v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_COLD_RESET.String(),
+			s.createManagementControllerTransitionAction(ctx, controllerName, v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_COLD_RESET),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
-			schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_HARD_RESET.String(),
-			s.createManagementControllerTransitionAction(ctx, controllerName, schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_HARD_RESET),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
+			v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_HARD_RESET.String(),
+			s.createManagementControllerTransitionAction(ctx, controllerName, v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_HARD_RESET),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
-			schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_FACTORY_RESET.String(),
-			s.createManagementControllerTransitionAction(ctx, controllerName, schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_FACTORY_RESET),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
+			v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_FACTORY_RESET.String(),
+			s.createManagementControllerTransitionAction(ctx, controllerName, v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_FACTORY_RESET),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_DISABLED.String(),
-			schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_DISABLE.String(),
-			s.createManagementControllerTransitionAction(ctx, controllerName, schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_DISABLE),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_DISABLED.String(),
+			v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_DISABLE.String(),
+			s.createManagementControllerTransitionAction(ctx, controllerName, v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_DISABLE),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_DISABLED.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
-			schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_ENABLE.String(),
-			s.createManagementControllerTransitionAction(ctx, controllerName, schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_ENABLE),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_DISABLED.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
+			v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_ENABLE.String(),
+			s.createManagementControllerTransitionAction(ctx, controllerName, v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_ENABLE),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_ERROR.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
-			schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_REBOOT.String(),
-			s.createManagementControllerTransitionAction(ctx, controllerName, schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_REBOOT),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_ERROR.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
+			v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_REBOOT.String(),
+			s.createManagementControllerTransitionAction(ctx, controllerName, v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_REBOOT),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_ERROR.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
-			schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_COLD_RESET.String(),
-			s.createManagementControllerTransitionAction(ctx, controllerName, schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_COLD_RESET),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_ERROR.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
+			v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_COLD_RESET.String(),
+			s.createManagementControllerTransitionAction(ctx, controllerName, v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_COLD_RESET),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_DIAGNOSTIC.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
-			schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_ENABLE.String(),
-			s.createManagementControllerTransitionAction(ctx, controllerName, schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_ENABLE),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_DIAGNOSTIC.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
+			v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_ENABLE.String(),
+			s.createManagementControllerTransitionAction(ctx, controllerName, v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_ENABLE),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_DIAGNOSTIC.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_ERROR.String(),
-			schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_DISABLE.String(),
-			s.createManagementControllerTransitionAction(ctx, controllerName, schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_DISABLE),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_DIAGNOSTIC.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_ERROR.String(),
+			v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_DISABLE.String(),
+			s.createManagementControllerTransitionAction(ctx, controllerName, v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_DISABLE),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_QUIESCED.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
-			schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_ENABLE.String(),
-			s.createManagementControllerTransitionAction(ctx, controllerName, schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_ENABLE),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_QUIESCED.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
+			v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_ENABLE.String(),
+			s.createManagementControllerTransitionAction(ctx, controllerName, v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_ENABLE),
 		),
 		// Internal transitions (not exposed via API)
 		state.WithTransition(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
 			managementControllerTriggerTransitionCompleteReady,
 		),
 		state.WithTransition(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_ERROR.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_ERROR.String(),
 			managementControllerTriggerTransitionCompleteError,
 		),
 		state.WithTransition(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_DIAGNOSTIC.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_DIAGNOSTIC.String(),
 			managementControllerTriggerTransitionCompleteDiagnostic,
 		),
 		state.WithTransition(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_QUIESCED.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_NOT_READY.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_QUIESCED.String(),
 			managementControllerTriggerTransitionTimeout,
 		),
 		state.WithTransition(
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_QUIESCED.String(),
-			schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_QUIESCED.String(),
+			v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_READY.String(),
 			managementControllerTriggerTransitionResume,
 		),
 		state.WithStateTimeout(s.config.stateTimeout),
@@ -182,7 +181,7 @@ func (s *StateMgr) createManagementControllerStatusExitCallback(ctx context.Cont
 	}
 }
 
-func (s *StateMgr) createManagementControllerTransitionAction(ctx context.Context, controllerName string, action schemav1alpha1.ManagementControllerAction) state.ActionFunc {
+func (s *StateMgr) createManagementControllerTransitionAction(ctx context.Context, controllerName string, action v1alpha1.ManagementControllerAction) state.ActionFunc {
 	return func(from, to, trigger string) error {
 		if s.logger != nil {
 			s.logger.InfoContext(ctx, "Management Controller state transition",
@@ -203,7 +202,7 @@ func (s *StateMgr) createManagementControllerPersistenceCallback(ctx context.Con
 
 		subject := fmt.Sprintf("statemgr.state.%s", controllerName)
 
-		stateEvent := &schemav1alpha1.ManagementControllerStateChange{
+		stateEvent := &v1alpha1.ManagementControllerStateChange{
 			ControllerName: controllerName,
 			CurrentStatus:  managementControllerStatusStringToEnum(state),
 			ChangedAt:      timestamppb.New(time.Now().UTC()),
@@ -233,7 +232,7 @@ func (s *StateMgr) createManagementControllerBroadcastCallback(_ context.Context
 
 		subject := fmt.Sprintf("statemgr.event.%s.transition", componentName)
 
-		transitionEvent := &schemav1alpha1.ManagementControllerStateChange{
+		transitionEvent := &v1alpha1.ManagementControllerStateChange{
 			ControllerName: componentName,
 			PreviousStatus: managementControllerStatusStringToEnum(previousState),
 			CurrentStatus:  managementControllerStatusStringToEnum(currentState),
@@ -289,7 +288,7 @@ func (s *StateMgr) handleManagementControllerControl(ctx context.Context, req mi
 		span.SetAttributes(attribute.String("subject", req.Subject()))
 	}
 
-	var request schemav1alpha1.ChangeManagementControllerStateRequest
+	var request v1alpha1.ChangeManagementControllerStateRequest
 	if err := request.UnmarshalVT(req.Data()); err != nil {
 		ipc.RespondWithError(ctx, req, ErrUnmarshalingFailed, err.Error())
 		return
@@ -340,8 +339,8 @@ func (s *StateMgr) handleGetManagementControllerState(ctx context.Context, req m
 	currentState := sm.State(ctx)
 	statusEnum := managementControllerStatusStringToEnum(currentState)
 
-	response := &schemav1alpha1.GetManagementControllerResponse{
-		Controllers: []*schemav1alpha1.ManagementController{
+	response := &v1alpha1.GetManagementControllerResponse{
+		Controllers: []*v1alpha1.ManagementController{
 			{
 				Name:   controllerName,
 				Status: &statusEnum,
@@ -360,8 +359,7 @@ func (s *StateMgr) handleGetManagementControllerState(ctx context.Context, req m
 	}
 }
 
-func (s *StateMgr) handleManagementControllerControlRequest(ctx context.Context, req micro.Request, controllerName string, request *schemav1alpha1.ChangeManagementControllerStateRequest) {
-
+func (s *StateMgr) handleManagementControllerControlRequest(ctx context.Context, req micro.Request, controllerName string, request *v1alpha1.ChangeManagementControllerStateRequest) {
 	sm, exists := s.getStateMachine(controllerName)
 	if !exists {
 		ipc.RespondWithError(ctx, req, ErrComponentNotFound, fmt.Sprintf("Management Controller %s not found", controllerName))
@@ -382,7 +380,7 @@ func (s *StateMgr) handleManagementControllerControlRequest(ctx context.Context,
 	currentState := sm.State(ctx)
 	statusEnum := managementControllerStatusStringToEnum(currentState)
 
-	response := &schemav1alpha1.ChangeManagementControllerStateResponse{
+	response := &v1alpha1.ChangeManagementControllerStateResponse{
 		CurrentStatus: statusEnum,
 	}
 
@@ -407,7 +405,7 @@ func (s *StateMgr) handleGetManagementControllerInfo(ctx context.Context, req mi
 	currentState := sm.State(ctx)
 	statusEnum := managementControllerStatusStringToEnum(currentState)
 
-	response := &schemav1alpha1.ManagementController{
+	response := &v1alpha1.ManagementController{
 		Name:   controllerName,
 		Status: &statusEnum,
 	}
@@ -423,16 +421,16 @@ func (s *StateMgr) handleGetManagementControllerInfo(ctx context.Context, req mi
 	}
 }
 
-func managementControllerStatusStringToEnum(status string) schemav1alpha1.ManagementControllerStatus {
-	if stateValue, ok := schemav1alpha1.ManagementControllerStatus_value[status]; ok {
-		return schemav1alpha1.ManagementControllerStatus(stateValue)
+func managementControllerStatusStringToEnum(status string) v1alpha1.ManagementControllerStatus {
+	if stateValue, ok := v1alpha1.ManagementControllerStatus_value[status]; ok {
+		return v1alpha1.ManagementControllerStatus(stateValue)
 	}
-	return schemav1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_UNSPECIFIED
+	return v1alpha1.ManagementControllerStatus_MANAGEMENT_CONTROLLER_STATUS_UNSPECIFIED
 }
 
-func managementControllerActionStringToEnum(actionName string) schemav1alpha1.ManagementControllerAction {
-	if actionValue, ok := schemav1alpha1.ManagementControllerAction_value[actionName]; ok {
-		return schemav1alpha1.ManagementControllerAction(actionValue)
+func managementControllerActionStringToEnum(actionName string) v1alpha1.ManagementControllerAction {
+	if actionValue, ok := v1alpha1.ManagementControllerAction_value[actionName]; ok {
+		return v1alpha1.ManagementControllerAction(actionValue)
 	}
-	return schemav1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_UNSPECIFIED
+	return v1alpha1.ManagementControllerAction_MANAGEMENT_CONTROLLER_ACTION_UNSPECIFIED
 }

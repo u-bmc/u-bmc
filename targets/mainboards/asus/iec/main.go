@@ -93,6 +93,8 @@ func main() {
 // createASUSIECSensorConfig creates sensor configuration for ASUS IEC AST2600 IPMI card.
 // This card has access to motherboard sensors through hwmon and can monitor system temperatures,
 // voltages, fan speeds, and power consumption.
+//
+//nolint:funlen // Sensor configuration requires comprehensive hardware definitions
 func createASUSIECSensorConfig() []sensormon.Option {
 	// Define comprehensive sensor definitions for ASUS IEC card
 	sensors := []sensormon.SensorDefinition{
@@ -690,7 +692,7 @@ func createASUSIECThermalConfig() []thermalmgr.Option {
 	}
 }
 
-// Helper function to create float64 pointers
+// Helper function to create float64 pointers.
 func ptrFloat64(f float64) *float64 {
 	return &f
 }

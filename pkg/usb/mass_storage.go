@@ -14,6 +14,8 @@ import (
 )
 
 // SetMassStorageFile sets the backing file for the mass storage function.
+//
+//nolint:revive // cdromMode controls CD-ROM emulation mode, not just a flag
 func SetMassStorageFile(ctx context.Context, gadgetName, filePath string, cdromMode bool) error {
 	if gadgetName == "" {
 		return ErrInvalidConfig
@@ -91,6 +93,8 @@ func GetMassStorageFile(ctx context.Context, gadgetName string) (string, bool, e
 }
 
 // SetMassStorageReadOnly sets the read-only flag for the mass storage function.
+//
+//nolint:revive // readOnly controls write-protection mode, not just a flag
 func SetMassStorageReadOnly(ctx context.Context, gadgetName string, readOnly bool) error {
 	if gadgetName == "" {
 		return ErrInvalidConfig
@@ -198,7 +202,7 @@ type MassStorageStatus struct {
 func createMassStorageFunction(gadgetDir, configDir string) error {
 	// Create base mass storage function
 	functionDir := filepath.Join(gadgetDir, "functions/mass_storage.usb0")
-	if err := os.MkdirAll(functionDir, 0755); err != nil {
+	if err := os.MkdirAll(functionDir, 0o755); err != nil {
 		return fmt.Errorf("failed to create mass storage function directory: %w", err)
 	}
 
@@ -216,7 +220,7 @@ func createMassStorageFunction(gadgetDir, configDir string) error {
 
 	// Create LUN 0
 	lunDir := filepath.Join(functionDir, "lun.0")
-	if err := os.MkdirAll(lunDir, 0755); err != nil {
+	if err := os.MkdirAll(lunDir, 0o755); err != nil {
 		return fmt.Errorf("failed to create mass storage LUN directory: %w", err)
 	}
 

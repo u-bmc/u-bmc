@@ -16,6 +16,12 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
+const (
+	operationPowerOnHost  = "power_on"  //nolint:unused // Used in handler function
+	operationPowerOffHost = "power_off" //nolint:unused // Used in handler function
+)
+
+//nolint:unused // TODO: wire up when implementing host power action handler
 func (p *PowerMgr) handleHostPowerAction(ctx context.Context, req micro.Request) {
 	start := time.Now()
 	var operation string
@@ -57,10 +63,10 @@ func (p *PowerMgr) handleHostPowerAction(ctx context.Context, req micro.Request)
 
 	switch request.Action {
 	case schemav1alpha1.HostAction_HOST_ACTION_ON:
-		operation = "power_on"
+		operation = operationPowerOnHost
 		err = backend.PowerOn(ctx, componentName)
 	case schemav1alpha1.HostAction_HOST_ACTION_OFF:
-		operation = "power_off"
+		operation = operationPowerOffHost
 		err = backend.PowerOff(ctx, componentName, false)
 	case schemav1alpha1.HostAction_HOST_ACTION_FORCE_OFF:
 		operation = "force_off"

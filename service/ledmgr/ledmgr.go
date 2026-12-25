@@ -615,7 +615,7 @@ func (s *LEDMgr) registerEndpoints(ctx context.Context) error {
 }
 
 // handleGeneralLEDControl is a general handler that processes LED control requests
-// for any component type based on the message content instead of the subject
+// for any component type based on the message content instead of the subject.
 func (s *LEDMgr) handleGeneralLEDControl(ctx context.Context, req micro.Request) {
 	// Try to parse the LED control request and determine component type from content
 	// For now, dispatch to the existing LED request handler
@@ -623,7 +623,7 @@ func (s *LEDMgr) handleGeneralLEDControl(ctx context.Context, req micro.Request)
 }
 
 // handleGeneralLEDStatus is a general handler that processes LED status requests
-// for any component type based on the message content instead of the subject
+// for any component type based on the message content instead of the subject.
 func (s *LEDMgr) handleGeneralLEDStatus(ctx context.Context, req micro.Request) {
 	// Try to parse the LED status request and determine component type from content
 	// For now, dispatch to the existing LED request handler

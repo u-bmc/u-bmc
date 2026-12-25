@@ -59,7 +59,7 @@ func (s *UserMgr) Run(ctx context.Context, ipcConn nats.InProcessConnProvider) e
 	if err != nil {
 		return fmt.Errorf("failed to connect to NATS: %w", err)
 	}
-	defer s.nc.Drain()
+	defer func() { _ = s.nc.Drain() }()
 
 	s.microService, err = micro.AddService(s.nc, micro.Config{
 		Name:        s.config.name,
@@ -122,7 +122,7 @@ func (s *UserMgr) registerEndpoints(ctx context.Context) error {
 }
 
 func (s *UserMgr) createRequestHandler(parentCtx context.Context, handler func(context.Context, micro.Request)) micro.HandlerFunc {
-	return func(req micro.Request) {
+	return func(req micro.Request) { //nolint:contextcheck // Context derived from request metadata, not from parent
 		ctx := telemetry.GetCtxFromReq(req)
 		ctx = context.WithoutCancel(ctx)
 
@@ -135,7 +135,7 @@ func (s *UserMgr) createRequestHandler(parentCtx context.Context, handler func(c
 			defer span.End()
 		}
 
-		handler(ctx, req)
+		handler(ctx, req) //nolint:contextcheck
 	}
 }
 

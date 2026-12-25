@@ -16,6 +16,12 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
+const (
+	operationPowerOn  = "power_on"  //nolint:unused // Used in handler function
+	operationPowerOff = "power_off" //nolint:unused // Used in handler function
+)
+
+//nolint:unused // TODO: wire up when implementing chassis power action handler
 func (p *PowerMgr) handleChassisPowerAction(ctx context.Context, req micro.Request) {
 	start := time.Now()
 	var operation string
@@ -57,10 +63,10 @@ func (p *PowerMgr) handleChassisPowerAction(ctx context.Context, req micro.Reque
 
 	switch request.Action {
 	case schemav1alpha1.ChassisAction_CHASSIS_ACTION_ON:
-		operation = "power_on"
+		operation = operationPowerOn
 		err = backend.PowerOn(ctx, componentName)
 	case schemav1alpha1.ChassisAction_CHASSIS_ACTION_OFF:
-		operation = "power_off"
+		operation = operationPowerOff
 		err = backend.PowerOff(ctx, componentName, false)
 	case schemav1alpha1.ChassisAction_CHASSIS_ACTION_EMERGENCY_SHUTDOWN:
 		operation = "emergency_shutdown"

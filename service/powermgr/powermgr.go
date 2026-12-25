@@ -366,7 +366,7 @@ func (b *MockBackend) PowerOn(ctx context.Context, componentName string) error {
 		if shouldSimulateFailure(component.Mock.FailureRate) {
 			err := fmt.Errorf("simulated power on failure for %s", componentName)
 			if b.callbacks.OnOperationFailed != nil {
-				b.callbacks.OnOperationFailed(componentName, EventPowerOn, err)
+				_ = b.callbacks.OnOperationFailed(componentName, EventPowerOn, err)
 			}
 			return err
 		}
@@ -380,24 +380,26 @@ func (b *MockBackend) PowerOn(ctx context.Context, componentName string) error {
 			b.powerStates[componentName] = true
 			b.mu.Unlock()
 			if b.callbacks.OnPowerStateChanged != nil {
-				b.callbacks.OnPowerStateChanged(componentName, EventPowerStateChanged, true)
+				_ = b.callbacks.OnPowerStateChanged(componentName, EventPowerStateChanged, true)
 			}
 		}()
 	} else {
 		b.powerStates[componentName] = true
 		if b.callbacks.OnPowerStateChanged != nil {
-			b.callbacks.OnPowerStateChanged(componentName, EventPowerStateChanged, true)
+			_ = b.callbacks.OnPowerStateChanged(componentName, EventPowerStateChanged, true)
 		}
 	}
 
 	if b.callbacks.OnPowerOn != nil {
-		b.callbacks.OnPowerOn(componentName, EventPowerOn, nil)
+		_ = b.callbacks.OnPowerOn(componentName, EventPowerOn, nil)
 	}
 
 	return nil
 }
 
 // PowerOff simulates powering off a component.
+//
+//nolint:revive // force controls graceful vs immediate shutdown, not just a flag
 func (b *MockBackend) PowerOff(ctx context.Context, componentName string, force bool) error {
 	b.mu.Lock()
 	defer b.mu.Unlock()
@@ -430,7 +432,7 @@ func (b *MockBackend) PowerOff(ctx context.Context, componentName string, force 
 		if shouldSimulateFailure(failureRate) {
 			err := fmt.Errorf("simulated power off failure for %s", componentName)
 			if b.callbacks.OnOperationFailed != nil {
-				b.callbacks.OnOperationFailed(componentName, EventPowerOff, err)
+				_ = b.callbacks.OnOperationFailed(componentName, EventPowerOff, err)
 			}
 			return err
 		}
@@ -440,10 +442,10 @@ func (b *MockBackend) PowerOff(ctx context.Context, componentName string, force 
 	if force {
 		b.powerStates[componentName] = false
 		if b.callbacks.OnPowerStateChanged != nil {
-			b.callbacks.OnPowerStateChanged(componentName, EventPowerStateChanged, false)
+			_ = b.callbacks.OnPowerStateChanged(componentName, EventPowerStateChanged, false)
 		}
 		if b.callbacks.OnForceOff != nil {
-			b.callbacks.OnForceOff(componentName, EventForceOff, nil)
+			_ = b.callbacks.OnForceOff(componentName, EventForceOff, nil)
 		}
 	} else {
 		// Simulate power state change delay
@@ -454,17 +456,17 @@ func (b *MockBackend) PowerOff(ctx context.Context, componentName string, force 
 				b.powerStates[componentName] = false
 				b.mu.Unlock()
 				if b.callbacks.OnPowerStateChanged != nil {
-					b.callbacks.OnPowerStateChanged(componentName, EventPowerStateChanged, false)
+					_ = b.callbacks.OnPowerStateChanged(componentName, EventPowerStateChanged, false)
 				}
 			}()
 		} else {
 			b.powerStates[componentName] = false
 			if b.callbacks.OnPowerStateChanged != nil {
-				b.callbacks.OnPowerStateChanged(componentName, EventPowerStateChanged, false)
+				_ = b.callbacks.OnPowerStateChanged(componentName, EventPowerStateChanged, false)
 			}
 		}
 		if b.callbacks.OnPowerOff != nil {
-			b.callbacks.OnPowerOff(componentName, EventPowerOff, nil)
+			_ = b.callbacks.OnPowerOff(componentName, EventPowerOff, nil)
 		}
 	}
 
@@ -495,7 +497,7 @@ func (b *MockBackend) Reset(ctx context.Context, componentName string) error {
 		if shouldSimulateFailure(component.Mock.FailureRate) {
 			err := fmt.Errorf("simulated reset failure for %s", componentName)
 			if b.callbacks.OnOperationFailed != nil {
-				b.callbacks.OnOperationFailed(componentName, EventReset, err)
+				_ = b.callbacks.OnOperationFailed(componentName, EventReset, err)
 			}
 			return err
 		}
@@ -517,13 +519,13 @@ func (b *MockBackend) Reset(ctx context.Context, componentName string) error {
 			b.powerStates[componentName] = originalState
 			b.mu.Unlock()
 			if b.callbacks.OnPowerStateChanged != nil {
-				b.callbacks.OnPowerStateChanged(componentName, EventPowerStateChanged, originalState)
+				_ = b.callbacks.OnPowerStateChanged(componentName, EventPowerStateChanged, originalState)
 			}
 		}()
 	}
 
 	if b.callbacks.OnReset != nil {
-		b.callbacks.OnReset(componentName, EventReset, nil)
+		_ = b.callbacks.OnReset(componentName, EventReset, nil)
 	}
 
 	return nil
@@ -918,7 +920,7 @@ func (p *PowerMgr) performPowerAction(ctx context.Context, componentName, action
 }
 
 // handleGeneralPowerAction is a general handler that dispatches to specific component handlers
-// based on the message content instead of the subject
+// based on the message content instead of the subject.
 func (p *PowerMgr) handleGeneralPowerAction(ctx context.Context, req micro.Request) {
 	// Try to parse as different message types and dispatch accordingly
 
@@ -947,14 +949,14 @@ func (p *PowerMgr) handleGeneralPowerAction(ctx context.Context, req micro.Reque
 	ipc.RespondWithError(ctx, req, ipc.ErrInvalidRequest, "unable to parse power action request")
 }
 
-// handleGeneralPowerResult handles power operation results
+// handleGeneralPowerResult handles power operation results.
 func (p *PowerMgr) handleGeneralPowerResult(ctx context.Context, req micro.Request) {
 	// Implementation for handling power operation results
 	// This would typically receive results from internal power operations
 	ipc.RespondWithError(ctx, req, ipc.ErrInternalError, "power result handling not implemented")
 }
 
-// handleGeneralPowerStatus handles power status requests
+// handleGeneralPowerStatus handles power status requests.
 func (p *PowerMgr) handleGeneralPowerStatus(ctx context.Context, req micro.Request) {
 	// Implementation for handling power status requests
 	// This would return current power status for components
@@ -1055,6 +1057,7 @@ func (p *PowerMgr) getBackendForComponent(componentName string) (PowerBackend, e
 	return backend, nil
 }
 
+//nolint:unused // TODO: wire up when telemetry recording is fully implemented
 func (p *PowerMgr) recordOperation(ctx context.Context, operation, component string, err error) {
 	attrs := []attribute.KeyValue{
 		attribute.String("operation", operation),

@@ -25,6 +25,8 @@ type MonitoringStatus struct {
 }
 
 // handleStartMonitoring handles requests to start continuous sensor monitoring.
+//
+//nolint:unused // TODO: wire up when implementing manual monitoring control feature
 func (s *SensorMon) handleStartMonitoring(ctx context.Context, req micro.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -51,6 +53,8 @@ func (s *SensorMon) handleStartMonitoring(ctx context.Context, req micro.Request
 }
 
 // handleStopMonitoring handles requests to stop continuous sensor monitoring.
+//
+//nolint:unused // TODO: wire up when implementing manual monitoring control feature
 func (s *SensorMon) handleStopMonitoring(ctx context.Context, req micro.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -73,6 +77,8 @@ func (s *SensorMon) handleStopMonitoring(ctx context.Context, req micro.Request)
 }
 
 // handleMonitoringStatus handles requests to get the current monitoring status.
+//
+//nolint:unused // TODO: wire up when implementing manual monitoring control feature
 func (s *SensorMon) handleMonitoringStatus(ctx context.Context, req micro.Request) {
 	s.mu.RLock()
 	status := s.getMonitoringStatus()
@@ -391,6 +397,8 @@ func (s *SensorMon) persistSensorData(ctx context.Context, sensors []*sensorInfo
 }
 
 // getMonitoringStatus returns the current monitoring status.
+//
+//nolint:unused // TODO: wire up when implementing manual monitoring control feature
 func (s *SensorMon) getMonitoringStatus() MonitoringStatus {
 	return MonitoringStatus{
 		Active:       s.monitoring,
@@ -404,7 +412,9 @@ func (s *SensorMon) getMonitoringStatus() MonitoringStatus {
 }
 
 // getStatusString returns a string representation of the monitoring status.
-func (s *SensorMon) getStatusString(active bool) string { //nolint:revive
+//
+//nolint:unused,revive // TODO: wire up when implementing manual monitoring control feature
+func (s *SensorMon) getStatusString(active bool) string {
 	if active {
 		return "active"
 	}
@@ -412,6 +422,8 @@ func (s *SensorMon) getStatusString(active bool) string { //nolint:revive
 }
 
 // getStatusMessage returns a descriptive message about the monitoring status.
+//
+//nolint:unused // TODO: wire up when implementing manual monitoring control feature
 func (s *SensorMon) getStatusMessage(status MonitoringStatus) string {
 	if status.Active {
 		return fmt.Sprintf("Monitoring %d sensors with %d reads and %d errors",

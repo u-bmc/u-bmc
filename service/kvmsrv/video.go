@@ -168,7 +168,7 @@ func (vc *videoCapture) captureLoop(ctx context.Context) {
 			return
 
 		case <-ctx.Done():
-			l.InfoContext(ctx, "Video capture loop cancelled")
+			l.InfoContext(ctx, "Video capture loop canceled")
 			return
 
 		case <-ticker.C:
@@ -236,7 +236,7 @@ func (vc *videoCapture) captureFrame(ctx context.Context, sequence uint64) error
 // generateTestPattern generates a simple test pattern for YUYV format.
 func (vc *videoCapture) generateTestPattern(data []byte, width, height uint32, sequence uint64) {
 	// Create a simple moving pattern
-	offset := int(sequence % uint64(width))
+	offset := int(sequence % uint64(width)) //nolint:gosec // G115: width is bounded by video resolution limits
 
 	for y := uint32(0); y < height; y++ {
 		for x := uint32(0); x < width; x += 2 {

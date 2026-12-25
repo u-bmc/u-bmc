@@ -179,7 +179,11 @@ func (p *PowerMgr) processThermalEmergencyRequest(ctx context.Context, request *
 		return p.performImmediateShutdown(ctx, request)
 
 	default:
-		return fmt.Errorf("unknown thermal emergency action: %s", request.Action)
+		action := ""
+		if request.Action != nil {
+			action = *request.Action
+		}
+		return fmt.Errorf("unknown thermal emergency action: %s", action)
 	}
 }
 

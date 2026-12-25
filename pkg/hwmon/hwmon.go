@@ -438,8 +438,7 @@ func mapFileError(err error, path string) error {
 		// Map common errno
 		var errno syscall.Errno
 		if errors.As(pe.Err, &errno) {
-			switch errno {
-			case syscall.EINVAL:
+			if errno == syscall.EINVAL {
 				return fmt.Errorf("%w: %s: %w", ErrInvalidValue, path, err)
 			}
 		}

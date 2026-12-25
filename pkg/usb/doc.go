@@ -21,7 +21,7 @@
 //
 // For simple USB gadget setup:
 //
-//	// Initialize a USB gadget
+//	// Initialize a USB gadget.
 //	gadget := &usb.GadgetConfig{
 //		Name:         "kvm-gadget",
 //		VendorID:     "0x1d6b",

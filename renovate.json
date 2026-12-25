@@ -1,12 +1,71 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended",
-    ":semanticCommits"
-  ],
+  "extends": ["config:recommended"],
   "prBodyTemplate": "{{{table}}}{{{notes}}}{{{changelogs}}}",
+  "dependencyDashboard": true,
+  "semanticCommits": "enabled",
+  "semanticCommitType": "chore",
+  "semanticCommitScope": "deps",
   "prConcurrentLimit": 5,
-  "schedule": [
-    "every weekend"
-  ]
+  "prHourlyLimit": 2,
+  "timezone": "Europe/Berlin",
+  "labels": ["dependencies"],
+  "rangeStrategy": "update-lockfile",
+  "rebaseWhen": "conflicted",
+  "packageRules": [
+    {
+      "description": "Group all Go dependencies together with biweekly updates",
+      "matchManagers": ["gomod"],
+      "groupName": "Go dependencies",
+      "schedule": ["every 2 weeks on Monday"],
+      "addLabels": ["go"]
+    },
+    {
+      "description": "Group all TypeScript/JavaScript dependencies together with biweekly updates",
+      "matchManagers": ["npm"],
+      "groupName": "TypeScript dependencies",
+      "schedule": ["every 2 weeks on Monday"],
+      "addLabels": ["typescript", "javascript"]
+    },
+    {
+      "description": "Automerge patch and minor updates for development dependencies",
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true,
+      "automergeType": "pr",
+      "automergeStrategy": "squash"
+    },
+    {
+      "description": "Automerge patch updates for Go dependencies",
+      "matchManagers": ["gomod"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
+      "description": "Separate major version updates and require manual approval",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true,
+      "addLabels": ["major-update"]
+    },
+    {
+      "description": "Pin digests for Docker images",
+      "matchDatasources": ["docker"],
+      "pinDigests": true,
+      "addLabels": ["docker"]
+    },
+    {
+      "description": "Priority for security updates",
+      "matchDepTypes": ["dependencies"],
+      "matchUpdateTypes": ["patch"],
+      "prPriority": 5
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "labels": ["security"],
+    "automerge": true,
+    "assignees": []
+  },
+  "osvVulnerabilityAlerts": true
 }

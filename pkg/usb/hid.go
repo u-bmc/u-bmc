@@ -13,9 +13,11 @@ import (
 	"time"
 )
 
-// HID report descriptors
+// HID report descriptors.
 var (
-	// keyboardReportDescriptor is the standard USB HID keyboard report descriptor
+	// keyboardReportDescriptor is the standard USB HID keyboard report descriptor.
+	//
+	//nolint:gochecknoglobals // USB HID descriptors are constant binary specifications
 	keyboardReportDescriptor = []byte{
 		0x05, 0x01, // USAGE_PAGE (Generic Desktop)
 		0x09, 0x06, // USAGE (Keyboard)
@@ -51,7 +53,9 @@ var (
 		0xc0, // END_COLLECTION
 	}
 
-	// mouseReportDescriptor is the USB HID absolute mouse report descriptor
+	// mouseReportDescriptor is the USB HID absolute mouse report descriptor.
+	//
+	//nolint:gochecknoglobals // USB HID descriptors are constant binary specifications
 	mouseReportDescriptor = []byte{
 		0x05, 0x01, // Usage Page (Generic Desktop Ctrls)
 		0x09, 0x02, // Usage (Mouse)
@@ -203,7 +207,7 @@ func SendWheelReport(ctx context.Context, devicePath string, wheel int8) error {
 // createKeyboardFunction creates a HID keyboard function for the gadget.
 func createKeyboardFunction(gadgetDir, configDir string) error {
 	functionDir := filepath.Join(gadgetDir, "functions/hid.usb0")
-	if err := os.MkdirAll(functionDir, 0755); err != nil {
+	if err := os.MkdirAll(functionDir, 0o755); err != nil {
 		return fmt.Errorf("failed to create keyboard function directory: %w", err)
 	}
 
@@ -224,7 +228,8 @@ func createKeyboardFunction(gadgetDir, configDir string) error {
 
 	// Write report descriptor
 	reportDescPath := filepath.Join(functionDir, "report_desc")
-	if err := os.WriteFile(reportDescPath, keyboardReportDescriptor, 0644); err != nil {
+	//nolint:gosec // G306: configfs requires world-readable files for USB HID report descriptors
+	if err := os.WriteFile(reportDescPath, keyboardReportDescriptor, 0o644); err != nil {
 		return fmt.Errorf("failed to write keyboard report descriptor: %w", err)
 	}
 
@@ -240,7 +245,7 @@ func createKeyboardFunction(gadgetDir, configDir string) error {
 // createMouseFunction creates a HID mouse function for the gadget.
 func createMouseFunction(gadgetDir, configDir string) error {
 	functionDir := filepath.Join(gadgetDir, "functions/hid.usb1")
-	if err := os.MkdirAll(functionDir, 0755); err != nil {
+	if err := os.MkdirAll(functionDir, 0o755); err != nil {
 		return fmt.Errorf("failed to create mouse function directory: %w", err)
 	}
 
@@ -261,7 +266,8 @@ func createMouseFunction(gadgetDir, configDir string) error {
 
 	// Write report descriptor
 	reportDescPath := filepath.Join(functionDir, "report_desc")
-	if err := os.WriteFile(reportDescPath, mouseReportDescriptor, 0644); err != nil {
+	//nolint:gosec // G306: configfs requires world-readable files for USB HID report descriptors
+	if err := os.WriteFile(reportDescPath, mouseReportDescriptor, 0o644); err != nil {
 		return fmt.Errorf("failed to write mouse report descriptor: %w", err)
 	}
 

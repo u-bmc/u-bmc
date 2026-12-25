@@ -7,6 +7,7 @@ package usb
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -44,7 +45,7 @@ func CreateGadget(ctx context.Context, config *GadgetConfig) error {
 	}
 
 	// Create gadget directory
-	if err := os.MkdirAll(gadgetDir, 0755); err != nil {
+	if err := os.MkdirAll(gadgetDir, 0o755); err != nil {
 		if os.IsPermission(err) {
 			return ErrPermissionDenied
 		}
@@ -53,38 +54,38 @@ func CreateGadget(ctx context.Context, config *GadgetConfig) error {
 
 	// Set basic gadget attributes
 	if err := writeGadgetAttributes(gadgetDir, config); err != nil {
-		os.RemoveAll(gadgetDir)
+		_ = os.RemoveAll(gadgetDir)
 		return fmt.Errorf("failed to set gadget attributes: %w", err)
 	}
 
 	// Create string descriptors
 	if err := createStringDescriptors(gadgetDir, config); err != nil {
-		os.RemoveAll(gadgetDir)
+		_ = os.RemoveAll(gadgetDir)
 		return fmt.Errorf("failed to create string descriptors: %w", err)
 	}
 
 	// Create configuration
 	configDir := filepath.Join(gadgetDir, "configs/c.1")
-	if err := os.MkdirAll(configDir, 0755); err != nil {
-		os.RemoveAll(gadgetDir)
+	if err := os.MkdirAll(configDir, 0o755); err != nil {
+		_ = os.RemoveAll(gadgetDir)
 		return fmt.Errorf("failed to create configuration directory: %w", err)
 	}
 
 	// Set configuration attributes
 	if err := writeConfigAttributes(configDir, config); err != nil {
-		os.RemoveAll(gadgetDir)
+		_ = os.RemoveAll(gadgetDir)
 		return fmt.Errorf("failed to set configuration attributes: %w", err)
 	}
 
 	// Create configuration string descriptors
 	if err := createConfigStringDescriptors(configDir); err != nil {
-		os.RemoveAll(gadgetDir)
+		_ = os.RemoveAll(gadgetDir)
 		return fmt.Errorf("failed to create configuration string descriptors: %w", err)
 	}
 
 	// Create functions based on configuration
 	if err := createGadgetFunctions(gadgetDir, configDir, config); err != nil {
-		os.RemoveAll(gadgetDir)
+		_ = os.RemoveAll(gadgetDir)
 		return fmt.Errorf("failed to create gadget functions: %w", err)
 	}
 
@@ -263,17 +264,17 @@ func writeGadgetAttributes(gadgetDir string, config *GadgetConfig) error {
 
 func createStringDescriptors(gadgetDir string, config *GadgetConfig) error {
 	stringsDir := filepath.Join(gadgetDir, "strings/0x409")
-	if err := os.MkdirAll(stringsDir, 0755); err != nil {
+	if err := os.MkdirAll(stringsDir, 0o755); err != nil {
 		return fmt.Errorf("failed to create strings directory: %w", err)
 	}
 
-	strings := map[string]string{
+	stringDescriptors := map[string]string{
 		"serialnumber": config.SerialNumber,
 		"manufacturer": config.Manufacturer,
 		"product":      config.Product,
 	}
 
-	for str, value := range strings {
+	for str, value := range stringDescriptors {
 		strPath := filepath.Join(stringsDir, str)
 		if err := writeFile(strPath, value); err != nil {
 			return fmt.Errorf("failed to write %s: %w", str, err)
@@ -305,7 +306,7 @@ func writeConfigAttributes(configDir string, config *GadgetConfig) error {
 
 func createConfigStringDescriptors(configDir string) error {
 	stringsDir := filepath.Join(configDir, "strings/0x409")
-	if err := os.MkdirAll(stringsDir, 0755); err != nil {
+	if err := os.MkdirAll(stringsDir, 0o755); err != nil {
 		return fmt.Errorf("failed to create config strings directory: %w", err)
 	}
 
@@ -365,13 +366,15 @@ func findAvailableUDC() (string, error) {
 }
 
 func writeFile(path, content string) error {
-	err := os.WriteFile(path, []byte(content), 0644)
+	//nolint:gosec // G306: configfs requires world-readable files for USB gadget configuration
+	err := os.WriteFile(path, []byte(content), 0o644)
 	if err != nil {
 		if os.IsPermission(err) {
 			return ErrPermissionDenied
 		}
-		if pathErr, ok := err.(*os.PathError); ok {
-			if pathErr.Err == syscall.ENOENT {
+		var pathErr *os.PathError
+		if errors.As(err, &pathErr) {
+			if errors.Is(pathErr.Err, syscall.ENOENT) {
 				return ErrFileNotFound
 			}
 		}
@@ -395,5 +398,5 @@ func readFile(path string) (string, error) {
 
 // IsNotBoundError returns true if the error indicates the gadget is not bound.
 func IsNotBoundError(err error) bool {
-	return err == ErrGadgetNotBound
+	return errors.Is(err, ErrGadgetNotBound)
 }

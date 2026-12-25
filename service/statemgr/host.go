@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/nats-io/nats.go/micro"
-	schemav1alpha1 "github.com/u-bmc/u-bmc/api/gen/schema/v1alpha1"
 	v1alpha1 "github.com/u-bmc/u-bmc/api/gen/schema/v1alpha1"
 	"github.com/u-bmc/u-bmc/pkg/ipc"
 	"github.com/u-bmc/u-bmc/pkg/state"
@@ -31,74 +30,74 @@ func (s *StateMgr) createHostStateMachine(ctx context.Context, hostName string) 
 	sm, err := state.NewStateMachine(
 		state.WithName(hostName),
 		state.WithDescription(fmt.Sprintf("Host %s state machine", hostName)),
-		state.WithInitialState(schemav1alpha1.HostStatus_HOST_STATUS_OFF.String()),
+		state.WithInitialState(v1alpha1.HostStatus_HOST_STATUS_OFF.String()),
 		state.WithStates(
-			schemav1alpha1.HostStatus_HOST_STATUS_OFF.String(),
-			schemav1alpha1.HostStatus_HOST_STATUS_ON.String(),
-			schemav1alpha1.HostStatus_HOST_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.HostStatus_HOST_STATUS_QUIESCED.String(),
-			schemav1alpha1.HostStatus_HOST_STATUS_DIAGNOSTIC.String(),
-			schemav1alpha1.HostStatus_HOST_STATUS_ERROR.String(),
+			v1alpha1.HostStatus_HOST_STATUS_OFF.String(),
+			v1alpha1.HostStatus_HOST_STATUS_ON.String(),
+			v1alpha1.HostStatus_HOST_STATUS_TRANSITIONING.String(),
+			v1alpha1.HostStatus_HOST_STATUS_QUIESCED.String(),
+			v1alpha1.HostStatus_HOST_STATUS_DIAGNOSTIC.String(),
+			v1alpha1.HostStatus_HOST_STATUS_ERROR.String(),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.HostStatus_HOST_STATUS_OFF.String(),
-			schemav1alpha1.HostStatus_HOST_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.HostAction_HOST_ACTION_ON.String(),
-			s.createHostTransitionAction(ctx, hostName, schemav1alpha1.HostAction_HOST_ACTION_ON),
+			v1alpha1.HostStatus_HOST_STATUS_OFF.String(),
+			v1alpha1.HostStatus_HOST_STATUS_TRANSITIONING.String(),
+			v1alpha1.HostAction_HOST_ACTION_ON.String(),
+			s.createHostTransitionAction(ctx, hostName, v1alpha1.HostAction_HOST_ACTION_ON),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.HostStatus_HOST_STATUS_ON.String(),
-			schemav1alpha1.HostStatus_HOST_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.HostAction_HOST_ACTION_OFF.String(),
-			s.createHostTransitionAction(ctx, hostName, schemav1alpha1.HostAction_HOST_ACTION_OFF),
+			v1alpha1.HostStatus_HOST_STATUS_ON.String(),
+			v1alpha1.HostStatus_HOST_STATUS_TRANSITIONING.String(),
+			v1alpha1.HostAction_HOST_ACTION_OFF.String(),
+			s.createHostTransitionAction(ctx, hostName, v1alpha1.HostAction_HOST_ACTION_OFF),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.HostStatus_HOST_STATUS_ON.String(),
-			schemav1alpha1.HostStatus_HOST_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.HostAction_HOST_ACTION_REBOOT.String(),
-			s.createHostTransitionAction(ctx, hostName, schemav1alpha1.HostAction_HOST_ACTION_REBOOT),
+			v1alpha1.HostStatus_HOST_STATUS_ON.String(),
+			v1alpha1.HostStatus_HOST_STATUS_TRANSITIONING.String(),
+			v1alpha1.HostAction_HOST_ACTION_REBOOT.String(),
+			s.createHostTransitionAction(ctx, hostName, v1alpha1.HostAction_HOST_ACTION_REBOOT),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.HostStatus_HOST_STATUS_ERROR.String(),
-			schemav1alpha1.HostStatus_HOST_STATUS_OFF.String(),
-			schemav1alpha1.HostAction_HOST_ACTION_FORCE_OFF.String(),
-			s.createHostTransitionAction(ctx, hostName, schemav1alpha1.HostAction_HOST_ACTION_FORCE_OFF),
+			v1alpha1.HostStatus_HOST_STATUS_ERROR.String(),
+			v1alpha1.HostStatus_HOST_STATUS_OFF.String(),
+			v1alpha1.HostAction_HOST_ACTION_FORCE_OFF.String(),
+			s.createHostTransitionAction(ctx, hostName, v1alpha1.HostAction_HOST_ACTION_FORCE_OFF),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.HostStatus_HOST_STATUS_ERROR.String(),
-			schemav1alpha1.HostStatus_HOST_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.HostAction_HOST_ACTION_FORCE_RESTART.String(),
-			s.createHostTransitionAction(ctx, hostName, schemav1alpha1.HostAction_HOST_ACTION_FORCE_RESTART),
+			v1alpha1.HostStatus_HOST_STATUS_ERROR.String(),
+			v1alpha1.HostStatus_HOST_STATUS_TRANSITIONING.String(),
+			v1alpha1.HostAction_HOST_ACTION_FORCE_RESTART.String(),
+			s.createHostTransitionAction(ctx, hostName, v1alpha1.HostAction_HOST_ACTION_FORCE_RESTART),
 		),
 		state.WithActionTransition(
-			schemav1alpha1.HostStatus_HOST_STATUS_QUIESCED.String(),
-			schemav1alpha1.HostStatus_HOST_STATUS_OFF.String(),
-			schemav1alpha1.HostAction_HOST_ACTION_OFF.String(),
-			s.createHostTransitionAction(ctx, hostName, schemav1alpha1.HostAction_HOST_ACTION_OFF),
+			v1alpha1.HostStatus_HOST_STATUS_QUIESCED.String(),
+			v1alpha1.HostStatus_HOST_STATUS_OFF.String(),
+			v1alpha1.HostAction_HOST_ACTION_OFF.String(),
+			s.createHostTransitionAction(ctx, hostName, v1alpha1.HostAction_HOST_ACTION_OFF),
 		),
 		state.WithTransition(
-			schemav1alpha1.HostStatus_HOST_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.HostStatus_HOST_STATUS_ON.String(),
+			v1alpha1.HostStatus_HOST_STATUS_TRANSITIONING.String(),
+			v1alpha1.HostStatus_HOST_STATUS_ON.String(),
 			hostTriggerTransitionCompleteOn,
 		),
 		state.WithTransition(
-			schemav1alpha1.HostStatus_HOST_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.HostStatus_HOST_STATUS_OFF.String(),
+			v1alpha1.HostStatus_HOST_STATUS_TRANSITIONING.String(),
+			v1alpha1.HostStatus_HOST_STATUS_OFF.String(),
 			hostTriggerTransitionCompleteOff,
 		),
 		state.WithTransition(
-			schemav1alpha1.HostStatus_HOST_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.HostStatus_HOST_STATUS_ERROR.String(),
+			v1alpha1.HostStatus_HOST_STATUS_TRANSITIONING.String(),
+			v1alpha1.HostStatus_HOST_STATUS_ERROR.String(),
 			hostTriggerTransitionError,
 		),
 		state.WithTransition(
-			schemav1alpha1.HostStatus_HOST_STATUS_TRANSITIONING.String(),
-			schemav1alpha1.HostStatus_HOST_STATUS_QUIESCED.String(),
+			v1alpha1.HostStatus_HOST_STATUS_TRANSITIONING.String(),
+			v1alpha1.HostStatus_HOST_STATUS_QUIESCED.String(),
 			hostTriggerTransitionTimeout,
 		),
 		state.WithTransition(
-			schemav1alpha1.HostStatus_HOST_STATUS_QUIESCED.String(),
-			schemav1alpha1.HostStatus_HOST_STATUS_ON.String(),
+			v1alpha1.HostStatus_HOST_STATUS_QUIESCED.String(),
+			v1alpha1.HostStatus_HOST_STATUS_ON.String(),
 			hostTriggerTransitionResume,
 		),
 		state.WithStateTimeout(s.config.stateTimeout),
@@ -125,21 +124,21 @@ func (s *StateMgr) createHostStatusEntryCallback(ctx context.Context, hostName s
 		s.updateCurrentState(ctx, hostName, stateName)
 
 		switch stateName {
-		case schemav1alpha1.HostStatus_HOST_STATUS_ON.String():
+		case v1alpha1.HostStatus_HOST_STATUS_ON.String():
 			if err := s.requestLEDAction(ctx, hostName, "power_on"); err != nil && s.logger != nil {
 				s.logger.ErrorContext(ctx, "Failed to request LED action",
 					"host_name", hostName,
 					"action", "power_on",
 					"error", err)
 			}
-		case schemav1alpha1.HostStatus_HOST_STATUS_OFF.String():
+		case v1alpha1.HostStatus_HOST_STATUS_OFF.String():
 			if err := s.requestLEDAction(ctx, hostName, "power_off"); err != nil && s.logger != nil {
 				s.logger.ErrorContext(ctx, "Failed to request LED action",
 					"host_name", hostName,
 					"action", "power_off",
 					"error", err)
 			}
-		case schemav1alpha1.HostStatus_HOST_STATUS_ERROR.String():
+		case v1alpha1.HostStatus_HOST_STATUS_ERROR.String():
 			if err := s.requestLEDAction(ctx, hostName, "error"); err != nil && s.logger != nil {
 				s.logger.ErrorContext(ctx, "Failed to request LED action",
 					"host_name", hostName,
@@ -163,7 +162,7 @@ func (s *StateMgr) createHostStatusExitCallback(ctx context.Context, hostName st
 	}
 }
 
-func (s *StateMgr) createHostTransitionAction(ctx context.Context, hostName string, action schemav1alpha1.HostAction) state.ActionFunc {
+func (s *StateMgr) createHostTransitionAction(ctx context.Context, hostName string, action v1alpha1.HostAction) state.ActionFunc {
 	return func(from, to, trigger string) error {
 		if s.logger != nil {
 			s.logger.InfoContext(ctx, "Host state transition",
@@ -175,15 +174,15 @@ func (s *StateMgr) createHostTransitionAction(ctx context.Context, hostName stri
 
 		var powerAction string
 		switch action {
-		case schemav1alpha1.HostAction_HOST_ACTION_ON:
+		case v1alpha1.HostAction_HOST_ACTION_ON:
 			powerAction = "power_on" //nolint:goconst
-		case schemav1alpha1.HostAction_HOST_ACTION_OFF:
+		case v1alpha1.HostAction_HOST_ACTION_OFF:
 			powerAction = "power_off" //nolint:goconst
-		case schemav1alpha1.HostAction_HOST_ACTION_REBOOT:
+		case v1alpha1.HostAction_HOST_ACTION_REBOOT:
 			powerAction = "reboot"
-		case schemav1alpha1.HostAction_HOST_ACTION_FORCE_OFF:
+		case v1alpha1.HostAction_HOST_ACTION_FORCE_OFF:
 			powerAction = "force_off"
-		case schemav1alpha1.HostAction_HOST_ACTION_FORCE_RESTART:
+		case v1alpha1.HostAction_HOST_ACTION_FORCE_RESTART:
 			powerAction = "force_restart"
 		default:
 			return fmt.Errorf("unsupported host action: %v", action)
@@ -204,7 +203,7 @@ func (s *StateMgr) createHostPersistenceCallback(ctx context.Context, componentN
 
 		subject := fmt.Sprintf("statemgr.state.%s", componentName)
 
-		stateEvent := &schemav1alpha1.HostStateChange{
+		stateEvent := &v1alpha1.HostStateChange{
 			HostName:      componentName,
 			CurrentStatus: hostStatusStringToEnum(state),
 			ChangedAt:     timestamppb.New(time.Now().UTC()),
@@ -234,7 +233,7 @@ func (s *StateMgr) createHostBroadcastCallback(ctx context.Context, componentNam
 
 		subject := fmt.Sprintf("statemgr.event.%s.transition", componentName)
 
-		transitionEvent := &schemav1alpha1.HostStateChange{
+		transitionEvent := &v1alpha1.HostStateChange{
 			HostName:       componentName,
 			PreviousStatus: hostStatusStringToEnum(previousState),
 			CurrentStatus:  hostStatusStringToEnum(currentState),
@@ -292,7 +291,7 @@ func (s *StateMgr) handleHostControl(ctx context.Context, req micro.Request) {
 		span.SetAttributes(attribute.String("subject", req.Subject()))
 	}
 
-	var request schemav1alpha1.ChangeHostStateRequest
+	var request v1alpha1.ChangeHostStateRequest
 	if err := request.UnmarshalVT(req.Data()); err != nil {
 		ipc.RespondWithError(ctx, req, ErrUnmarshalingFailed, err.Error())
 		return
@@ -343,8 +342,8 @@ func (s *StateMgr) handleGetHostState(ctx context.Context, req micro.Request, ho
 	currentState := sm.State(ctx)
 	statusEnum := hostStatusStringToEnum(currentState)
 
-	response := &schemav1alpha1.GetHostResponse{
-		Hosts: []*schemav1alpha1.Host{
+	response := &v1alpha1.GetHostResponse{
+		Hosts: []*v1alpha1.Host{
 			{
 				Name:   hostName,
 				Status: &statusEnum,
@@ -363,14 +362,14 @@ func (s *StateMgr) handleGetHostState(ctx context.Context, req micro.Request, ho
 	}
 }
 
-func (s *StateMgr) handleHostControlRequest(ctx context.Context, req micro.Request, hostName string, start time.Time, request *schemav1alpha1.ChangeHostStateRequest) {
+func (s *StateMgr) handleHostControlRequest(ctx context.Context, req micro.Request, hostName string, start time.Time, request *v1alpha1.ChangeHostStateRequest) {
 	sm, exists := s.getStateMachine(hostName)
 	if !exists {
 		ipc.RespondWithError(ctx, req, ErrComponentNotFound, fmt.Sprintf("host %s not found", hostName))
 		return
 	}
 
-	if request.Action == schemav1alpha1.HostAction_HOST_ACTION_UNSPECIFIED {
+	if request.Action == v1alpha1.HostAction_HOST_ACTION_UNSPECIFIED {
 		ipc.RespondWithError(ctx, req, ErrInvalidTrigger, fmt.Sprintf("invalid action: %v", request.Action))
 		return
 	}
@@ -431,7 +430,7 @@ func (s *StateMgr) handleHostControlRequest(ctx context.Context, req micro.Reque
 	currentState := sm.State(ctx)
 	statusEnum := hostStatusStringToEnum(currentState)
 
-	response := &schemav1alpha1.ChangeHostStateResponse{
+	response := &v1alpha1.ChangeHostStateResponse{
 		CurrentStatus: statusEnum,
 	}
 
@@ -456,7 +455,7 @@ func (s *StateMgr) handleGetHostInfo(ctx context.Context, req micro.Request, hos
 	currentState := sm.State(ctx)
 	statusEnum := hostStatusStringToEnum(currentState)
 
-	response := &schemav1alpha1.Host{
+	response := &v1alpha1.Host{
 		Name:   hostName,
 		Status: &statusEnum,
 	}
@@ -472,16 +471,16 @@ func (s *StateMgr) handleGetHostInfo(ctx context.Context, req micro.Request, hos
 	}
 }
 
-func hostStatusStringToEnum(stateName string) schemav1alpha1.HostStatus {
-	if stateValue, ok := schemav1alpha1.HostStatus_value[stateName]; ok {
-		return schemav1alpha1.HostStatus(stateValue)
+func hostStatusStringToEnum(stateName string) v1alpha1.HostStatus {
+	if stateValue, ok := v1alpha1.HostStatus_value[stateName]; ok {
+		return v1alpha1.HostStatus(stateValue)
 	}
-	return schemav1alpha1.HostStatus_HOST_STATUS_UNSPECIFIED
+	return v1alpha1.HostStatus_HOST_STATUS_UNSPECIFIED
 }
 
-func hostActionStringToEnum(actionName string) schemav1alpha1.HostAction {
-	if actionValue, ok := schemav1alpha1.HostAction_value[actionName]; ok {
-		return schemav1alpha1.HostAction(actionValue)
+func hostActionStringToEnum(actionName string) v1alpha1.HostAction {
+	if actionValue, ok := v1alpha1.HostAction_value[actionName]; ok {
+		return v1alpha1.HostAction(actionValue)
 	}
-	return schemav1alpha1.HostAction_HOST_ACTION_UNSPECIFIED
+	return v1alpha1.HostAction_HOST_ACTION_UNSPECIFIED
 }

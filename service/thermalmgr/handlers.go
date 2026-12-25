@@ -182,6 +182,8 @@ func (t *ThermalMgr) handleSetThermalZone(ctx context.Context, req micro.Request
 }
 
 // handleListCoolingDevices handles requests to list all cooling devices.
+//
+//nolint:unused // TODO: wire up when implementing cooling device API handlers
 func (t *ThermalMgr) handleListCoolingDevices(ctx context.Context, req micro.Request) {
 	t.mu.RLock()
 	devices := make([]*v1alpha1.CoolingDevice, 0, len(t.coolingDevices))
@@ -213,6 +215,8 @@ func (t *ThermalMgr) handleListCoolingDevices(ctx context.Context, req micro.Req
 }
 
 // handleGetCoolingDevice handles requests to get a specific cooling device.
+//
+//nolint:unused // TODO: wire up when implementing cooling device API handlers
 func (t *ThermalMgr) handleGetCoolingDevice(ctx context.Context, req micro.Request) {
 	var request v1alpha1.GetCoolingDeviceRequest
 	if err := request.UnmarshalVT(req.Data()); err != nil {
@@ -257,6 +261,8 @@ func (t *ThermalMgr) handleGetCoolingDevice(ctx context.Context, req micro.Reque
 }
 
 // handleSetCoolingDevice handles requests to update a cooling device.
+//
+//nolint:unused // TODO: wire up when implementing cooling device API handlers
 func (t *ThermalMgr) handleSetCoolingDevice(ctx context.Context, req micro.Request) {
 	var request v1alpha1.SetCoolingDeviceRequest
 	if err := request.UnmarshalVT(req.Data()); err != nil {
@@ -320,6 +326,8 @@ func (t *ThermalMgr) handleSetCoolingDevice(ctx context.Context, req micro.Reque
 // handleSensorDataForThermalZone demonstrates proper cross-schema usage.
 // This handler shows how the thermal service can consume sensor data (sensor.proto)
 // to make thermal management decisions (thermal.proto).
+//
+//nolint:unused // TODO: wire up when implementing sensor integration API
 func (t *ThermalMgr) handleSensorDataForThermalZone(ctx context.Context, req micro.Request) {
 	var request v1alpha1.SensorDataRequest
 	if err := request.UnmarshalVT(req.Data()); err != nil {
@@ -377,6 +385,8 @@ func (t *ThermalMgr) handleSensorDataForThermalZone(ctx context.Context, req mic
 }
 
 // handleStartThermalControl handles requests to start thermal control.
+//
+//nolint:unused // TODO: wire up when implementing manual thermal control API
 func (t *ThermalMgr) handleStartThermalControl(ctx context.Context, req micro.Request) {
 	t.mu.Lock()
 	if t.controlRunning {
@@ -411,6 +421,8 @@ func (t *ThermalMgr) handleStartThermalControl(ctx context.Context, req micro.Re
 }
 
 // handleStopThermalControl handles requests to stop thermal control.
+//
+//nolint:unused // TODO: wire up when implementing manual thermal control API
 func (t *ThermalMgr) handleStopThermalControl(ctx context.Context, req micro.Request) {
 	t.mu.Lock()
 	if !t.controlRunning {
@@ -447,6 +459,8 @@ func (t *ThermalMgr) handleStopThermalControl(ctx context.Context, req micro.Req
 }
 
 // handleThermalControlStatus handles requests for thermal control status.
+//
+//nolint:unused // TODO: wire up when implementing manual thermal control API
 func (t *ThermalMgr) handleThermalControlStatus(ctx context.Context, req micro.Request) {
 	t.mu.RLock()
 	running := t.controlRunning
@@ -482,6 +496,8 @@ func (t *ThermalMgr) handleThermalControlStatus(ctx context.Context, req micro.R
 }
 
 // handleEmergencyThermal handles emergency thermal condition requests.
+//
+//nolint:unused // TODO: wire up when implementing emergency thermal response API
 func (t *ThermalMgr) handleEmergencyThermal(ctx context.Context, req micro.Request) {
 	type EmergencyThermalRequest struct {
 		ZoneName string `json:"zone_name"`
@@ -591,6 +607,8 @@ func (t *ThermalMgr) convertThermalZoneToProto(zone *thermal.Zone) *v1alpha1.The
 }
 
 // convertCoolingDeviceToProto converts a cooling device to protobuf format.
+//
+//nolint:unused // TODO: wire up when implementing cooling device API handlers
 func (t *ThermalMgr) convertCoolingDeviceToProto(device *thermal.CoolingDevice) *v1alpha1.CoolingDevice {
 	deviceType := device.Type
 	currentPower := device.CurrentPower

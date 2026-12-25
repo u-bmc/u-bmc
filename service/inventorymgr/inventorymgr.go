@@ -22,6 +22,10 @@ import (
 // Compile-time assertion that InventoryMgr implements service.Service.
 var _ service.Service = (*InventoryMgr)(nil)
 
+const (
+	mockPartNumber = "MOCK-PN-001"
+)
+
 // InventoryMgr manages hardware inventory information for BMC components.
 type InventoryMgr struct {
 	config       config
@@ -59,7 +63,7 @@ func (s *InventoryMgr) Run(ctx context.Context, ipcConn nats.InProcessConnProvid
 	if err != nil {
 		return fmt.Errorf("failed to connect to NATS: %w", err)
 	}
-	defer s.nc.Drain()
+	defer func() { _ = s.nc.Drain() }()
 
 	s.microService, err = micro.AddService(s.nc, micro.Config{
 		Name:        s.config.name,
@@ -102,7 +106,7 @@ func (s *InventoryMgr) registerEndpoints(ctx context.Context) error {
 }
 
 func (s *InventoryMgr) createRequestHandler(parentCtx context.Context, handler func(context.Context, micro.Request)) micro.HandlerFunc {
-	return func(req micro.Request) {
+	return func(req micro.Request) { //nolint:contextcheck // Context derived from request metadata, not from parent
 		ctx := telemetry.GetCtxFromReq(req)
 		ctx = context.WithoutCancel(ctx)
 
@@ -115,7 +119,7 @@ func (s *InventoryMgr) createRequestHandler(parentCtx context.Context, handler f
 			defer span.End()
 		}
 
-		handler(ctx, req)
+		handler(ctx, req) //nolint:contextcheck
 	}
 }
 
@@ -133,8 +137,8 @@ func (s *InventoryMgr) handleAssetInfo(ctx context.Context, req micro.Request) {
 
 	// Mock response for now
 	manufacturer := "Mock Manufacturer"
-	serialNumber := "MOCK-PN-001"
-	partNumber := "MOCK-PN-001"
+	serialNumber := mockPartNumber
+	partNumber := mockPartNumber
 	response := &schemav1alpha1.GetAssetInfoResponse{
 		AssetInfo: []*schemav1alpha1.AssetInfo{
 			{
@@ -164,8 +168,8 @@ func (s *InventoryMgr) handleAssetList(ctx context.Context, req micro.Request) {
 
 	// Mock response for now
 	manufacturer := "Mock Manufacturer"
-	serialNumber := "MOCK-PN-001"
-	partNumber := "MOCK-PN-001"
+	serialNumber := mockPartNumber
+	partNumber := mockPartNumber
 	response := &schemav1alpha1.GetAssetInfoResponse{
 		AssetInfo: []*schemav1alpha1.AssetInfo{
 			{

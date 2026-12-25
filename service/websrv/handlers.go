@@ -4,6 +4,7 @@ package websrv
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"strings"
@@ -774,6 +775,7 @@ type vtUnmarshaler interface {
 	UnmarshalVT([]byte) error
 }
 
+//nolint:unused // TODO: wire up when implementing subject validation for dynamic routing
 func sanitizeSubjectToken(token string) (string, error) {
 	if token == "" {
 		return "", fmt.Errorf("token cannot be empty")
@@ -808,7 +810,7 @@ func (s *ProtoServer) requestNATS(ctx context.Context, subject string, req, resp
 	// Send request with context timeout
 	msg, err := s.nc.RequestWithContext(ctx, subject, reqData)
 	if err != nil {
-		if err == context.DeadlineExceeded {
+		if errors.Is(err, context.DeadlineExceeded) {
 			return connect.NewError(connect.CodeDeadlineExceeded, fmt.Errorf("request timeout for subject %s", subject))
 		}
 		return connect.NewError(connect.CodeUnavailable, fmt.Errorf("NATS request failed for subject %s: %w", subject, err))

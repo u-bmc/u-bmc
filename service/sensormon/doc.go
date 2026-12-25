@@ -67,13 +67,13 @@
 //
 // Creating and starting the service with enhanced configuration:
 //
-//	// Define custom sensors
+//	// Define custom sensors.
 //	sensors := []sensormon.SensorDefinition{
 //		sensormon.NewTemperatureSensor("cpu_temp", "CPU Temperature", sensormon.BackendTypeHwmon),
 //		sensormon.NewFanSensor("fan1", "System Fan 1", sensormon.BackendTypeMock),
 //	}
 //
-//	// Configure callbacks
+//	// Configure callbacks.
 //	callbacks := sensormon.SensorCallbacks{
 //		OnThresholdCritical: func(sensorID string, event sensormon.SensorEvent, data interface{}) error {
 //			// Handle critical temperature

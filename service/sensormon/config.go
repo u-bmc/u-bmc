@@ -458,8 +458,8 @@ func (o *maxConcurrentReadsOption) apply(c *config) {
 	c.maxConcurrentReads = o.max
 }
 
-func WithMaxConcurrentReads(max int) Option {
-	return &maxConcurrentReadsOption{max: max}
+func WithMaxConcurrentReads(maxReads int) Option {
+	return &maxConcurrentReadsOption{max: maxReads}
 }
 
 type sensorDiscoveryTimeoutOption struct {
@@ -566,7 +566,7 @@ func WithEmergencyResponseDelay(delay time.Duration) Option {
 	return &emergencyResponseDelayOption{delay: delay}
 }
 
-// Enhanced configuration options
+// Enhanced configuration options.
 type sensorDefinitionsOption struct {
 	definitions []SensorDefinition
 }
@@ -773,7 +773,7 @@ func (c *config) Validate() error {
 	return nil
 }
 
-// Helper functions for creating sensor definitions
+// Helper functions for creating sensor definitions.
 func NewTemperatureSensor(id, name string, backend SensorBackendType) SensorDefinition {
 	context := v1alpha1.SensorContext_SENSOR_CONTEXT_TEMPERATURE
 	unit := v1alpha1.SensorUnit_SENSOR_UNIT_CELSIUS

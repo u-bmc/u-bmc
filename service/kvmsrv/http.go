@@ -58,7 +58,7 @@ func newHTTPManager(ctx context.Context, config *kvm.HTTPConfig) (*httpManager, 
 		config:     config,
 		stopCh:     make(chan struct{}),
 		doneCh:     make(chan struct{}),
-		maxClients: int32(config.MaxClients),
+		maxClients: int32(config.MaxClients), //nolint:gosec // G115: MaxClients is validated to be within reasonable range
 	}
 
 	return hm, nil
@@ -78,7 +78,8 @@ func (hm *httpManager) start(ctx context.Context, frameCh <-chan *VideoFrame) er
 
 	// Create TCP listener
 	var err error
-	hm.listener, err = net.Listen("tcp", hm.config.Address)
+	lc := net.ListenConfig{}
+	hm.listener, err = lc.Listen(ctx, "tcp", hm.config.Address)
 	if err != nil {
 		return fmt.Errorf("failed to create HTTP listener: %w", err)
 	}
@@ -132,7 +133,7 @@ func (hm *httpManager) stop(ctx context.Context) error {
 	if hm.server != nil {
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		hm.server.Shutdown(shutdownCtx)
+		_ = hm.server.Shutdown(shutdownCtx) //nolint:contextcheck // Shutdown requires new context with timeout, not parent context
 	}
 
 	// Close all client connections
@@ -194,7 +195,7 @@ func (hm *httpManager) handleRootRequest(w http.ResponseWriter, r *http.Request)
 </html>`, hm.config.Path, hm.config.Quality)
 
 	w.Header().Set("Content-Type", "text/html")
-	w.Write([]byte(html))
+	_, _ = w.Write([]byte(html))
 }
 
 // handleStreamRequest handles MJPEG streaming requests.
@@ -242,7 +243,7 @@ func (hm *httpManager) handleStreamRequest(w http.ResponseWriter, r *http.Reques
 	hm.clientCount.Add(1)
 
 	defer func() {
-		writer.Close()
+		_ = writer.Close()
 		hm.clients.Delete(client.id)
 		hm.clientCount.Add(-1)
 		l.InfoContext(ctx, "HTTP streaming client disconnected", "remote", remoteAddr)

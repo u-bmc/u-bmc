@@ -270,7 +270,7 @@ func NewMockBackend(config interface{}) (SensorBackend, error) {
 	backend := &MockBackend{
 		config:    mockConfig,
 		startTime: time.Now(),
-		rand:      rand.New(rand.NewSource(time.Now().UnixNano())),
+		rand:      rand.New(rand.NewSource(time.Now().UnixNano())), //nolint:gosec // G404: weak random is acceptable for mock sensor simulation
 	}
 
 	return backend, nil
@@ -387,7 +387,9 @@ func (m *MockBackend) Close() error {
 	return nil
 }
 
-// Backend factory functions
+// Backend factory functions.
+//
+//nolint:gochecknoglobals // Backend factory registry needs to be global for registration pattern
 var defaultBackendFactories = map[string]SensorBackendFactory{
 	string(BackendTypeHwmon): NewHwmonBackend,
 	string(BackendTypeGPIO):  NewGPIOBackend,
