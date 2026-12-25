@@ -3,7 +3,8 @@
 package statemgr
 
 type config struct {
-	name string
+	name              string
+	managedComponents []string
 }
 
 type Option interface {
